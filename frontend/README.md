@@ -42,7 +42,8 @@ src/
   mock/seed.ts  Sample data (all values are placeholders)
   lib/calc/     Pure TypeScript calculations, no UI imports:
                 units, cut lengths, glass sizes, layouts (transoms/mullions),
-                first-fit decreasing bar packing, purchase list, pricing
+                first-fit decreasing bar packing, guillotine glass sheet packing,
+                purchase list, pricing
   stores/       Session (login, role switch) and per-browser preferences
   components/   Shell, UI parts, drawings (SVG elevations, bar diagrams), result tabs, quotation
   pages/        One folder per screen

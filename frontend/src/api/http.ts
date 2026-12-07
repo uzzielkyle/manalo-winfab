@@ -33,7 +33,7 @@ export interface Tables {
 
 const PREFIX = "winfab:";
 const SEED_KEY = `${PREFIX}seed_version`;
-const SEED_VERSION = "1";
+const SEED_VERSION = "2";
 const LATENCY_MS = 250;
 
 export class ApiError extends Error {

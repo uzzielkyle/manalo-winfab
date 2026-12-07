@@ -17,6 +17,9 @@ export interface Material extends Timestamps {
   bar_length_mm: number | null;
   /** Glass only. */
   thickness_mm: number | null;
+  /** Glass only: stock sheet size used by the glass cutting plan. */
+  sheet_width_mm: number | null;
+  sheet_height_mm: number | null;
   is_sample: boolean;
 }
 

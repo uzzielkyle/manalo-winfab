@@ -1,14 +1,16 @@
-import type { AccessoryLine, BarPlan, Catalog, CutPiece, GlassPiece, JobResult, JobWindow, Material, Pricing, PurchaseLine } from "../../types";
+import type { AccessoryLine, BarPlan, Catalog, CutPiece, GlassPiece, JobResult, JobWindow, Material, Pricing, PurchaseLine, SheetPlan } from "../../types";
 import { frameAccessories, frameCuts, frameGlass, type Opening } from "./cuts";
 import { resolveLayout } from "./layout";
 import { expand, packBars } from "./packing";
 import { materialCostByWindow, quoteTotals, round2 } from "./pricing";
+import { packSheets, type SheetPiece } from "./sheets";
 
 export * from "./units";
 export * from "./cuts";
 export * from "./layout";
 export * from "./packing";
 export * from "./pricing";
+export * from "./sheets";
 
 /** Calculate cuts, glass, accessories, bar plans, purchase list and totals. */
 export function calculateJob(windows: JobWindow[], catalog: Catalog, pricing: Pricing): JobResult {
@@ -70,9 +72,15 @@ export function calculateJob(windows: JobWindow[], catalog: Catalog, pricing: Pr
     if (p.oversize.length) warnings.push(`${name}: ${p.oversize.length} cut(s) longer than the ${p.bar_length_mm} mm stock bar`);
   }
 
+  const glassPlans = planGlass(glass, materials);
+  for (const p of glassPlans) {
+    const name = materials.get(p.material_id)?.name ?? p.material_id;
+    if (p.oversize.length) warnings.push(`${name}: ${p.oversize.length} glass piece(s) larger than the stock sheet`);
+  }
+
   const purchase = purchaseList(barPlans, glass, accessories, materials);
   const totals = quoteTotals(windows, materialCostByWindow(materials, cuts, glass, accessories), pricing);
-  return { cuts, glass, accessories, barPlans, purchase, totals, warnings };
+  return { cuts, glass, accessories, barPlans, glassPlans, purchase, totals, warnings };
 }
 
 function planBars(cuts: CutPiece[], materials: Map<string, Material>, blade: number): BarPlan[] {
@@ -82,6 +90,22 @@ function planBars(cuts: CutPiece[], materials: Map<string, Material>, blade: num
     const barLength = materials.get(profileId)?.bar_length_mm ?? 0;
     const packed = packBars(expand(pieces), barLength, blade);
     return { profile_id: profileId, bar_length_mm: barLength, blade_mm: blade, ...packed };
+  });
+}
+
+function planGlass(glass: GlassPiece[], materials: Map<string, Material>): SheetPlan[] {
+  const byMaterial = new Map<string, SheetPiece[]>();
+  for (const g of glass) {
+    if (!g.glass_material_id || g.width_mm <= 0 || g.height_mm <= 0) continue;
+    const list = byMaterial.get(g.glass_material_id) ?? [];
+    for (let i = 0; i < g.qty; i++) list.push({ label: g.window_label, width_mm: g.width_mm, height_mm: g.height_mm });
+    byMaterial.set(g.glass_material_id, list);
+  }
+  return [...byMaterial].flatMap(([id, pieces]) => {
+    const m = materials.get(id);
+    if (!m?.sheet_width_mm || !m.sheet_height_mm) return [];
+    const packed = packSheets(pieces, m.sheet_width_mm, m.sheet_height_mm);
+    return [{ material_id: id, sheet_width_mm: m.sheet_width_mm, sheet_height_mm: m.sheet_height_mm, ...packed }];
   });
 }
 

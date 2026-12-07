@@ -15,6 +15,8 @@ export const emptyMaterial = (kind: MaterialKind, barLength: number): MaterialDr
   price_unit: PRICE_UNIT_BY_KIND[kind],
   bar_length_mm: kind === "profile" ? barLength : null,
   thickness_mm: kind === "glass" ? 5 : null,
+  sheet_width_mm: kind === "glass" ? 2440 : null,
+  sheet_height_mm: kind === "glass" ? 1220 : null,
   is_sample: false,
 });
 
@@ -55,6 +57,12 @@ export default function MaterialForm(props: { initial: MaterialDraft; busy: bool
         <Show when={form().kind === "glass"}>
           <Field label="Thickness (mm)">
             <input class="input w-full" type="number" min="1" step="0.5" value={form().thickness_mm ?? 0} onChange={(e) => set("thickness_mm", Number(e.currentTarget.value) || null)} />
+          </Field>
+          <Field label="Stock sheet width">
+            <UnitInput label="Sheet width" value={form().sheet_width_mm ?? 0} min={1} onChange={(mm) => set("sheet_width_mm", mm)} />
+          </Field>
+          <Field label="Stock sheet height">
+            <UnitInput label="Sheet height" value={form().sheet_height_mm ?? 0} min={1} onChange={(mm) => set("sheet_height_mm", mm)} />
           </Field>
         </Show>
       </div>

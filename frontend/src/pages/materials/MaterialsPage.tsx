@@ -107,6 +107,7 @@ function Materials() {
                     </Show>
                     <Show when={tab() === "glass"}>
                       <th>Thickness</th>
+                      <th>Sheet size</th>
                     </Show>
                     <th class="text-right">Price</th>
                     <th class="w-0" />
@@ -128,6 +129,9 @@ function Materials() {
                         </Show>
                         <Show when={tab() === "glass"}>
                           <td>{m().thickness_mm} mm</td>
+                          <td>
+                            {len(m().sheet_width_mm ?? 0)} x {len(m().sheet_height_mm ?? 0)}
+                          </td>
                         </Show>
                         <td class="text-right whitespace-nowrap">
                           {money(m().price)} <span class="text-sm text-base-content/60">/ {m().price_unit}</span>

@@ -51,6 +51,7 @@ export default function PurchaseTab(props: { result: JobResult; catalog: Catalog
         <span class="mr-6 text-base-content/70">Materials to buy</span>
         <span class="font-semibold">{money(total())}</span>
       </div>
+      <p class="text-sm text-base-content/60">Glass sheets needed: {props.result.glassPlans.map((g) => `${material(g.material_id)?.name ?? ""} ${g.sheets.length}`).join(", ") || "none"} (see Glass cutting plan).</p>
       <p class="text-sm text-base-content/60">Profiles are bought as whole bars, so this cost can be higher than the material cost used in the quotation. Prices are sample values.</p>
     </div>
   );

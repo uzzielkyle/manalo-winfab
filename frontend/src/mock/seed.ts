@@ -23,15 +23,17 @@ export const DEMO_ACCOUNTS = [
 const TS = "2026-12-01T08:00:00.000Z";
 const t = { created_at: TS, updated_at: TS };
 const BAR = 6400; // sample stock bar length (21 ft)
+const SHEET_W = 2440; // sample glass sheet 8 x 4 ft
+const SHEET_H = 1220;
 
 function profile(id: string, code: string, name: string, price: number): Material {
-  return { id, kind: "profile", code, name, color: "Analok", price, price_unit: "bar", bar_length_mm: BAR, thickness_mm: null, is_sample: true, ...t };
+  return { id, kind: "profile", code, name, color: "Analok", price, price_unit: "bar", bar_length_mm: BAR, thickness_mm: null, sheet_width_mm: null, sheet_height_mm: null, is_sample: true, ...t };
 }
 function glass(id: string, code: string, name: string, thickness: number, price: number): Material {
-  return { id, kind: "glass", code, name, color: null, price, price_unit: "sqm", bar_length_mm: null, thickness_mm: thickness, is_sample: true, ...t };
+  return { id, kind: "glass", code, name, color: null, price, price_unit: "sqm", bar_length_mm: null, thickness_mm: thickness, sheet_width_mm: SHEET_W, sheet_height_mm: SHEET_H, is_sample: true, ...t };
 }
 function accessory(id: string, code: string, name: string, price: number): Material {
-  return { id, kind: "accessory", code, name, color: null, price, price_unit: "piece", bar_length_mm: null, thickness_mm: null, is_sample: true, ...t };
+  return { id, kind: "accessory", code, name, color: null, price, price_unit: "piece", bar_length_mm: null, thickness_mm: null, sheet_width_mm: null, sheet_height_mm: null, is_sample: true, ...t };
 }
 
 const materials: Material[] = [

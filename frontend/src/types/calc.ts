@@ -69,6 +69,31 @@ export interface BarPlan {
   oversize: number[];
 }
 
+export interface PlacedPiece {
+  /** Offset from the sheet's top-left, mm. */
+  x: number;
+  y: number;
+  /** Size as placed (may be rotated). */
+  width_mm: number;
+  height_mm: number;
+  label: string;
+  rotated: boolean;
+}
+
+export interface CutSheet {
+  pieces: PlacedPiece[];
+  used_area_mm2: number;
+}
+
+export interface SheetPlan {
+  material_id: ID;
+  sheet_width_mm: number;
+  sheet_height_mm: number;
+  sheets: CutSheet[];
+  /** Pieces that do not fit the stock sheet in either direction. */
+  oversize: { label: string; width_mm: number; height_mm: number }[];
+}
+
 export interface PurchaseLine {
   material_id: ID;
   qty: number;
@@ -99,6 +124,7 @@ export interface JobResult {
   glass: GlassPiece[];
   accessories: AccessoryLine[];
   barPlans: BarPlan[];
+  glassPlans: SheetPlan[];
   purchase: PurchaseLine[];
   totals: QuoteTotals;
   warnings: string[];

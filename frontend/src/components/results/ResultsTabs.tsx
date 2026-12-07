@@ -6,12 +6,14 @@ import type { QuoteInfo } from "../quotation/QuotationDocument";
 import BarPlanTab from "./BarPlanTab";
 import CutListTab from "./CutListTab";
 import DrawingsTab from "./DrawingsTab";
+import GlassPlanTab from "./GlassPlanTab";
 import PurchaseTab from "./PurchaseTab";
 import QuotationTab from "./QuotationTab";
 
 const TABS = [
   { id: "cuts", label: "Cut list" },
   { id: "bars", label: "Bar cutting plan" },
+  { id: "glass", label: "Glass cutting plan" },
   { id: "drawings", label: "Window drawings" },
   { id: "purchase", label: "Purchase list" },
   { id: "quote", label: "Quotation" },
@@ -59,6 +61,9 @@ export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Cata
             </Match>
             <Match when={tab() === "bars"}>
               <BarPlanTab result={result()} catalog={props.catalog} />
+            </Match>
+            <Match when={tab() === "glass"}>
+              <GlassPlanTab result={result()} catalog={props.catalog} />
             </Match>
             <Match when={tab() === "drawings"}>
               <DrawingsTab windows={props.windows} catalog={props.catalog} />
