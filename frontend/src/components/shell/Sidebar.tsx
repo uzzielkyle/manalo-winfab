@@ -32,7 +32,6 @@ export default function Sidebar() {
             </a>
           </li>
         </ul>
-        {!isAdmin() && <p class="px-3 py-2 text-xs opacity-70">Staff view: catalog screens are hidden.</p>}
       </nav>
     </aside>
   );

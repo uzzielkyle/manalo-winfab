@@ -2,7 +2,7 @@ import { createMemo, For, onFlush, refresh, Show } from "solid-js";
 import { framesApi } from "../../api/frames";
 import { layoutsApi } from "../../api/layouts";
 import type { Layout } from "../../types";
-import { PageHeader, SampleBadge } from "../../components/ui/Bits";
+import { PageHeader } from "../../components/ui/Bits";
 import { confirmAction, toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
 import { Async, EmptyState } from "../../components/ui/States";
@@ -36,8 +36,7 @@ function Layouts() {
     <>
       <PageHeader
         title="Combination layouts"
-        badge={<SampleBadge />}
-        subtitle="Split an opening into rows and columns, each cell with its own frame type."
+        help="Split an opening into rows and columns, each cell with its own frame type."
         actions={
           <a href="/layouts/new" class="btn btn-primary">
             <Icon name="plus" /> New layout

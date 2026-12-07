@@ -10,7 +10,7 @@ export default function RequireAdmin(props: { children: JSX.Element }) {
       fallback={
         <EmptyState
           title="Admin only"
-          message="Materials, frame types and layouts are managed by the Admin. Switch to Admin in the header to view this screen (demo)."
+          message="Only the Admin can open this screen."
           action={<a href="/" class="btn btn-primary">Back to dashboard</a>}
         />
       }

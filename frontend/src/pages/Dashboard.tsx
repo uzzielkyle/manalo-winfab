@@ -98,10 +98,9 @@ export default function Dashboard() {
                 <Icon name="box" /> Inventory
               </span>
             }
-            actions={<span class="badge badge-accent badge-soft">Phase 2 preview</span>}
+            actions={<span class="badge badge-accent badge-soft">Coming soon</span>}
             class="border-dashed"
           >
-            <p class="text-sm text-base-content/70">Inventory is outside the current scope. Sample numbers only.</p>
             <div class="grid grid-cols-2 gap-3">
               <div class="border border-base-300 p-3">
                 <p class="text-2xl font-semibold">128</p>

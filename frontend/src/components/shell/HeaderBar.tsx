@@ -21,7 +21,7 @@ export function ThemeToggle() {
 
 export function RoleSwitcher() {
   return (
-    <div class="join" title="Demo only: switch role without logging out">
+    <div class="join" title="Switch role">
       <button
         type="button"
         class={["btn join-item btn-sm sm:btn-md", isAdmin() ? "btn-primary" : "btn-ghost border-base-300"]}

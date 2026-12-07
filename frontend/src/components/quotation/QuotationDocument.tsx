@@ -130,7 +130,6 @@ export default function QuotationDocument(props: { info: QuoteInfo; windows: Job
       <section class="mt-6 break-inside-avoid">
         <p class="text-xs font-semibold uppercase text-neutral-500">Terms and conditions</p>
         <p class="whitespace-pre-line">{props.settings.quote_terms}</p>
-        <p class="mt-2 text-xs text-neutral-500">Prices and sizes in this document are sample values for demonstration.</p>
       </section>
 
       <section class="mt-12 grid grid-cols-2 gap-10 break-inside-avoid">

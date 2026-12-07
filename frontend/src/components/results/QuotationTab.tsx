@@ -9,8 +9,7 @@ export default function QuotationTab(props: { info: QuoteInfo; windows: JobWindo
   const settings = createMemo(() => settingsApi.get());
   return (
     <div class="space-y-4">
-      <div class="no-print flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-base-content/70">Preview. Labor, markup and discount come from the Pricing fields above.</p>
+      <div class="no-print flex flex-wrap items-center justify-end gap-3">
         <Show
           when={props.printHref}
           fallback={
