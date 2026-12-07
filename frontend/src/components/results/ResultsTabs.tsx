@@ -10,72 +10,42 @@ import GlassPlanTab from "./GlassPlanTab";
 import PurchaseTab from "./PurchaseTab";
 import QuotationTab from "./QuotationTab";
 
-type TabId = "cuts" | "bars" | "glass" | "drawings" | "purchase" | "quote";
+const TABS = [
+  { id: "cuts", label: "Cut list" },
+  { id: "bars", label: "Bar cutting plan" },
+  { id: "glass", label: "Glass cutting plan" },
+  { id: "drawings", label: "Window drawings" },
+  { id: "purchase", label: "Purchase list" },
+  { id: "quote", label: "Quotation" },
+] as const;
 
-const GROUPS: { label: string; tabs: { id: TabId; label: string }[] }[] = [
-  {
-    label: "Cutting",
-    tabs: [
-      { id: "cuts", label: "Cut list" },
-      { id: "bars", label: "Bar cutting plan" },
-      { id: "glass", label: "Glass cutting plan" },
-    ],
-  },
-  { label: "Drawings", tabs: [{ id: "drawings", label: "Window drawings" }] },
-  {
-    label: "Costing",
-    tabs: [
-      { id: "purchase", label: "Purchase list" },
-      { id: "quote", label: "Quotation" },
-    ],
-  },
-];
+type TabId = (typeof TABS)[number]["id"];
 
-/** Result tabs grouped as Cutting, Drawings and Costing. Without `quote`, the Quotation tab is hidden. */
+/** Without `quote`, the Quotation tab is hidden. */
 export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Catalog; pricing: Pricing; quote?: QuoteInfo; printHref?: string }) {
   const [search, setSearch] = useSearchParams<{ tab: string }>();
-  const groups = () =>
-    GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((t) => t.id !== "quote" || props.quote) })).filter((g) => g.tabs.length > 0);
-  const tab = (): TabId => groups().flatMap((g) => g.tabs).find((t) => t.id === search.tab)?.id ?? "cuts";
-  const group = () => groups().find((g) => g.tabs.some((t) => t.id === tab())) ?? groups()[0]!;
-  const select = (id: TabId) => setSearch({ tab: id }, { replace: true });
+  const tabs = () => TABS.filter((t) => t.id !== "quote" || props.quote);
+  const tab = (): TabId => tabs().find((t) => t.id === search.tab)?.id ?? "cuts";
   const result = createMemo(() => calculateJob(props.windows, props.catalog, props.pricing));
 
   return (
     <section class="border border-base-300 bg-base-100">
-      <div class="no-print border-b border-base-300">
-        <div role="tablist" aria-label="Result groups" class="tabs tabs-border flex-nowrap overflow-x-auto px-2">
-          <For each={groups()}>
-            {(g) => (
+      <div class="no-print overflow-x-auto border-b border-base-300">
+        <div role="tablist" class="tabs tabs-border flex-nowrap px-2">
+          <For each={tabs()}>
+            {(t) => (
               <button
                 type="button"
                 role="tab"
-                class={["tab h-14 shrink-0 px-5 text-base", { "tab-active font-semibold": group().label === g.label }]}
-                aria-selected={group().label === g.label ? "true" : "false"}
-                onClick={() => select(g.tabs[0]!.id)}
+                class={["tab h-14 shrink-0 px-5 text-base", { "tab-active font-semibold": tab() === t.id }]}
+                aria-selected={tab() === t.id ? "true" : "false"}
+                onClick={() => setSearch({ tab: t.id }, { replace: true })}
               >
-                {g.label}
+                {t.label}
               </button>
             )}
           </For>
         </div>
-        <Show when={group().tabs.length > 1}>
-          <div role="tablist" aria-label={group().label} class="flex flex-wrap gap-2 bg-base-200/60 px-4 py-3">
-            <For each={group().tabs}>
-              {(t) => (
-                <button
-                  type="button"
-                  role="tab"
-                  class={["btn btn-sm sm:btn-md", tab() === t.id ? "btn-primary" : "btn-ghost"]}
-                  aria-selected={tab() === t.id ? "true" : "false"}
-                  onClick={() => select(t.id)}
-                >
-                  {t.label}
-                </button>
-              )}
-            </For>
-          </div>
-        </Show>
       </div>
       <div class="p-4 sm:p-6">
         <Show when={result().warnings.length > 0}>
