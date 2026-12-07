@@ -3,7 +3,7 @@ import { useNavigate } from "@solidjs/router";
 import { isAdmin, logout, session, switchRole } from "../../stores/session";
 import { prefs, toggleTheme } from "../../stores/prefs";
 import Icon from "../ui/Icon";
-import { NAV } from "./nav";
+import { visibleGroups } from "./nav";
 
 export function ThemeToggle() {
   return (
@@ -55,16 +55,41 @@ export default function HeaderBar() {
       <div class="flex h-16 items-center gap-3 px-3 sm:px-5">
         <a href="/" class="flex items-center gap-3">
           <img src="/logo.png" alt="" class="h-10 w-10 object-contain" />
-          <span class={["hidden text-lg font-semibold whitespace-nowrap", topbar() ? "2xl:inline" : "sm:inline"]}>Manalo WinFab System</span>
+          <span class={["hidden text-lg font-semibold whitespace-nowrap", topbar() ? "xl:inline" : "sm:inline"]}>Manalo WinFab System</span>
         </a>
         <Show when={topbar()}>
-          <nav class="ml-2 hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex" aria-label="Main">
-            <For each={NAV.filter((n) => !n.admin || isAdmin())}>
-              {(item) => (
-                <a href={item.href} class="nav-link btn btn-ghost shrink-0 px-3 font-medium">
-                  {item.label}
-                </a>
-              )}
+          <nav class="ml-2 hidden min-w-0 flex-1 items-center gap-1 lg:flex" aria-label="Main">
+            <For each={visibleGroups(isAdmin())}>
+              {(g) =>
+                !g.admin ? (
+                  <For each={g.items}>
+                    {(item) => (
+                      <a href={item.href} class="nav-link btn btn-ghost shrink-0 px-3 font-medium">
+                        {item.label}
+                      </a>
+                    )}
+                  </For>
+                ) : (
+                  <div class="dropdown dropdown-hover shrink-0">
+                    <button type="button" tabindex="0" class="btn btn-ghost px-3 font-medium">
+                      {g.label}
+                      <Icon name="down" class="h-4 w-4" />
+                    </button>
+                    <ul tabindex="0" class="menu dropdown-content z-40 w-52 border border-base-300 bg-base-100 p-2 shadow">
+                      <For each={g.items}>
+                        {(item) => (
+                          <li>
+                            <a href={item.href} class="nav-link gap-3">
+                              <Icon name={item.icon} />
+                              {item.label}
+                            </a>
+                          </li>
+                        )}
+                      </For>
+                    </ul>
+                  </div>
+                )
+              }
             </For>
           </nav>
         </Show>

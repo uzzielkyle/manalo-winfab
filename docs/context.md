@@ -52,4 +52,4 @@ Last updated: 2026-12-07
 |---|---|
 | 2026-12-06 | Replied to client's post; client described the calculator |
 | 2026-12-06 | Sent preliminary proposal with ₱1,000 goodwill discount |
-| 2026-12-07 | Set up Claude project |
+| 2026-12-07 | Set up project workspace |
