@@ -10,7 +10,7 @@ export default function QuotationTab(props: { info: QuoteInfo; windows: JobWindo
   return (
     <div class="space-y-4">
       <div class="no-print flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-base-content/70">Preview. Labor, markup and discount are set per project.</p>
+        <p class="text-sm text-base-content/70">Preview. Labor, markup and discount come from the Pricing fields above.</p>
         <Show
           when={props.printHref}
           fallback={
