@@ -1,24 +1,45 @@
 @import "tailwindcss";
+
+/* Bundled fonts (see src/index.tsx), so the PWA works offline. */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-narrow: "Archivo Narrow", "Archivo", ui-sans-serif, sans-serif;
+  /* Codes and lengths use the narrow face with aligned digits. */
+  --font-mono: "Archivo Narrow", ui-monospace, monospace;
+}
+
+h1,
+h2,
+h3,
+.card-title {
+  font-family: var(--font-narrow);
+  letter-spacing: 0.005em;
+}
+
+.font-mono,
+table {
+  font-variant-numeric: tabular-nums;
+}
 @plugin "daisyui" {
   themes: false;
 }
 
-/* Blue and silver palette matched to the Manalo logo. */
+/* Blue and gray palette matched to the Manalo logo. Small corner radius. */
 @plugin "daisyui/theme" {
   name: "winfab";
   default: true;
   prefersdark: false;
   color-scheme: light;
 
-  --color-base-100: oklch(98.5% 0.004 250);
+  --color-base-100: oklch(99% 0.003 250);
   --color-base-200: oklch(95.5% 0.008 250);
-  --color-base-300: oklch(90% 0.012 250);
+  --color-base-300: oklch(89% 0.012 250);
   --color-base-content: oklch(25% 0.03 255);
 
   --color-primary: oklch(47% 0.14 255);
   --color-primary-content: oklch(98% 0.01 250);
-  --color-secondary: oklch(72% 0.02 250);
-  --color-secondary-content: oklch(22% 0.03 255);
+  --color-secondary: oklch(55% 0.03 250);
+  --color-secondary-content: oklch(98% 0.01 250);
   --color-accent: oklch(62% 0.13 235);
   --color-accent-content: oklch(98% 0.01 250);
   --color-neutral: oklch(32% 0.04 255);
@@ -26,23 +47,114 @@
 
   --color-info: oklch(68% 0.12 230);
   --color-info-content: oklch(20% 0.03 240);
-  --color-success: oklch(64% 0.14 155);
+  --color-success: oklch(60% 0.14 155);
   --color-success-content: oklch(98% 0.01 155);
   --color-warning: oklch(80% 0.15 80);
   --color-warning-content: oklch(25% 0.05 80);
-  --color-error: oklch(58% 0.2 25);
+  --color-error: oklch(56% 0.2 25);
   --color-error-content: oklch(98% 0.01 25);
 
-  --radius-selector: 0.5rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.75rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.3rem;
+  --size-field: 0.3rem;
   --border: 1px;
-  --depth: 1;
+  --depth: 0;
   --noise: 0;
 }
 
-.sidebar-nav a[data-active] {
+@plugin "daisyui/theme" {
+  name: "winfab-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(24% 0.02 255);
+  --color-base-200: oklch(20% 0.02 255);
+  --color-base-300: oklch(32% 0.025 255);
+  --color-base-content: oklch(92% 0.01 250);
+
+  --color-primary: oklch(62% 0.14 255);
+  --color-primary-content: oklch(15% 0.03 255);
+  --color-secondary: oklch(65% 0.03 250);
+  --color-secondary-content: oklch(15% 0.02 255);
+  --color-accent: oklch(70% 0.12 235);
+  --color-accent-content: oklch(15% 0.03 240);
+  --color-neutral: oklch(36% 0.03 255);
+  --color-neutral-content: oklch(92% 0.01 250);
+
+  --color-info: oklch(70% 0.12 230);
+  --color-info-content: oklch(18% 0.03 240);
+  --color-success: oklch(66% 0.14 155);
+  --color-success-content: oklch(15% 0.03 155);
+  --color-warning: oklch(80% 0.15 80);
+  --color-warning-content: oklch(22% 0.05 80);
+  --color-error: oklch(64% 0.19 25);
+  --color-error-content: oklch(15% 0.03 25);
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.3rem;
+  --size-field: 0.3rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* App bars (header, sidebar, mobile tabs). */
+.app-bar {
+  @apply border-base-300 bg-base-100 text-base-content;
+}
+.nav-link[data-active] {
   @apply bg-primary text-primary-content;
+}
+.bottom-tab[data-active] {
+  @apply text-primary;
+  box-shadow: inset 0 3px 0 var(--color-primary);
+}
+
+.watermark {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1rem;
+  z-index: 60;
+  pointer-events: none;
+  user-select: none;
+  text-align: right;
+  line-height: 1.25;
+  opacity: 0.45;
+}
+
+@media (max-width: 1023px) {
+  .watermark {
+    bottom: 5rem;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .watermark {
+    bottom: 6mm;
+    right: 6mm;
+    opacity: 0.5;
+    color: #555 !important;
+  }
+}
+
+.quotation {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }

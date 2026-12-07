@@ -12,7 +12,7 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["favicon.ico", "apple-touch-icon-180x180.png", "logo.png"],
       manifest: {
-        name: "Manalo WinFab",
+        name: "Manalo WinFab System",
         short_name: "WinFab",
         description: "Window fabrication system for Manalo Glass And Aluminum Trading",
         theme_color: "#1f5fae",
@@ -28,6 +28,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),
