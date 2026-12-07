@@ -13,7 +13,7 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-/** Settings is not here: it lives in the account menu. */
+/** Settings is not here: the sidebar adds it at the bottom; the topbar keeps it in the account menu only. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Workspace",

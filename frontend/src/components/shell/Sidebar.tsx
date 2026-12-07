@@ -24,6 +24,14 @@ export default function Sidebar() {
             </ul>
           )}
         </For>
+        <ul class="menu w-full gap-1 border-t border-base-300 p-0 pt-4 text-base">
+          <li>
+            <a href="/settings" class="nav-link gap-3 py-3">
+              <Icon name="settings" />
+              Settings
+            </a>
+          </li>
+        </ul>
         {!isAdmin() && <p class="px-3 py-2 text-xs opacity-70">Staff view: catalog screens are hidden.</p>}
       </nav>
     </aside>
