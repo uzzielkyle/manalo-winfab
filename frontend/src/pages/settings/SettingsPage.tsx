@@ -130,7 +130,7 @@ function BusinessInfo(props: { settings: AppSettings; onSaved: () => void }) {
 
   return (
     <form onSubmit={save}>
-      <Card title="Business info for quotations" actions={<span class="badge badge-warning">Placeholders</span>}>
+      <Card title="Business info for quotations">
         <Show when={!isAdmin()}>
           <p class="text-sm text-base-content/70">Only the Admin can edit these.</p>
         </Show>
@@ -160,7 +160,7 @@ function BusinessInfo(props: { settings: AppSettings; onSaved: () => void }) {
               onChange={(e) => setForm((f) => ({ ...f, quote_validity_days: Math.max(1, Math.round(Number(e.currentTarget.value) || 1)) }))}
             />
           </Field>
-          <Field label="Logo" hint="Uses the Manalo logo for now. Upload comes with the backend.">
+          <Field label="Logo">
             <img src="/logo.png" alt="Current logo" class="h-14 w-14 object-contain" />
           </Field>
           <Field label="Terms and conditions" class="md:col-span-2">

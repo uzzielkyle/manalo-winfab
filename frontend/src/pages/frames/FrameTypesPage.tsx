@@ -1,7 +1,7 @@
 import { createMemo, For, onFlush, refresh, Show } from "solid-js";
 import { framesApi } from "../../api/frames";
 import type { FrameTypeDetail } from "../../types";
-import { PageHeader, SampleBadge } from "../../components/ui/Bits";
+import { PageHeader } from "../../components/ui/Bits";
 import { confirmAction, toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
 import { Async, EmptyState } from "../../components/ui/States";
@@ -37,8 +37,7 @@ function FrameTypes() {
     <>
       <PageHeader
         title="Frame types"
-        badge={<SampleBadge />}
-        subtitle="Parts, deductions, glass rule and accessories per frame type."
+        help="Parts, deductions, glass rule and accessories per frame type."
         actions={
           <a href="/frame-types/new" class="btn btn-primary">
             <Icon name="plus" /> New frame type

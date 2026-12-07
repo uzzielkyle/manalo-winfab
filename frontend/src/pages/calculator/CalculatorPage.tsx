@@ -13,7 +13,7 @@ export default function CalculatorPage() {
   const catalog = createMemo(() => loadCatalog());
   return (
     <>
-      <PageHeader title="Calculator" subtitle="Quick calculation. Nothing here is saved." />
+      <PageHeader title="Calculator" help="Quick calculation. Nothing here is saved." />
       <Async label="Loading frame types and materials...">
         <Calculator catalog={catalog()} />
       </Async>

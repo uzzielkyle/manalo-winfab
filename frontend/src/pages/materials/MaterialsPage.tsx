@@ -2,7 +2,7 @@ import { createMemo, createSignal, For, onFlush, refresh, Show } from "solid-js"
 import { materialsApi } from "../../api/materials";
 import { settingsApi } from "../../api/settings";
 import type { AppSettings, Material, MaterialKind } from "../../types";
-import { Card, Field, PageHeader, SampleBadge } from "../../components/ui/Bits";
+import { Card, Field, PageHeader } from "../../components/ui/Bits";
 import { confirmAction, toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
 import Modal from "../../components/ui/Modal";
@@ -78,7 +78,7 @@ function Materials() {
 
   return (
     <>
-      <PageHeader title="Materials" badge={<SampleBadge />} subtitle="Profiles, glass and accessories with prices. Values come from the client." />
+      <PageHeader title="Materials" help="Profiles, glass and accessories with their prices." />
       <div role="tablist" class="tabs tabs-box mb-4 w-fit flex-wrap">
         <For each={TABS}>
           {(t) => (
@@ -120,9 +120,6 @@ function Materials() {
                         <td class="font-mono">{m().code}</td>
                         <td>
                           {m().name}
-                          <Show when={m().is_sample}>
-                            <span class="badge badge-warning badge-soft badge-sm ml-2">sample</span>
-                          </Show>
                         </td>
                         <Show when={tab() === "profile"}>
                           <td>{len(m().bar_length_mm ?? 0)}</td>

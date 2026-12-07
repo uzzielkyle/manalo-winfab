@@ -4,7 +4,7 @@ import { framesApi } from "../../api/frames";
 import { layoutsApi } from "../../api/layouts";
 import { materialsApi } from "../../api/materials";
 import type { FrameTypeDetail, Layout, LayoutCell, LayoutRow, Material, NewRecord } from "../../types";
-import { Card, Field, PageHeader, SampleBadge } from "../../components/ui/Bits";
+import { Card, Field, PageHeader } from "../../components/ui/Bits";
 import { toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
 import { Async } from "../../components/ui/States";
@@ -98,7 +98,6 @@ function Editor(props: { materials: Material[]; frames: FrameTypeDetail[]; layou
     <form onSubmit={save} class="space-y-6">
       <PageHeader
         title={props.layout ? `Edit ${props.layout.name}` : "New layout"}
-        badge={props.layout?.is_sample ? <SampleBadge /> : undefined}
         subtitle={<a href="/layouts" class="link link-hover">Layouts</a>}
         actions={
           <>
@@ -140,7 +139,7 @@ function Editor(props: { materials: Material[]; frames: FrameTypeDetail[]; layou
             </div>
           </Card>
 
-          <Card title="Rows and cells" actions={<span class="text-sm text-base-content/60">Top to bottom, left to right</span>}>
+          <Card title="Rows and cells" help="Rows go top to bottom, cells left to right.">
             <div class="space-y-4">
               <For each={form().rows} keyed={false}>
                 {(row, r) => (
@@ -206,11 +205,11 @@ function Editor(props: { materials: Material[]; frames: FrameTypeDetail[]; layou
         <div class="lg:col-span-2 lg:sticky lg:top-24 lg:self-start">
           <Card title="Live preview">
             <div class="grid grid-cols-2 gap-3">
-              <Field label="Sample width">
-                <UnitInput label="Sample width" value={size().w} min={1} onChange={(mm) => setSize((s) => ({ ...s, w: mm }))} />
+              <Field label="Preview width">
+                <UnitInput label="Preview width" value={size().w} min={1} onChange={(mm) => setSize((s) => ({ ...s, w: mm }))} />
               </Field>
-              <Field label="Sample height">
-                <UnitInput label="Sample height" value={size().h} min={1} onChange={(mm) => setSize((s) => ({ ...s, h: mm }))} />
+              <Field label="Preview height">
+                <UnitInput label="Preview height" value={size().h} min={1} onChange={(mm) => setSize((s) => ({ ...s, h: mm }))} />
               </Field>
             </div>
             <div class="mx-auto w-full max-w-sm">

@@ -159,7 +159,7 @@ function Editor(props: { data: EditorData }) {
           />
         </Card>
 
-        <Card title="Quotation pricing" actions={<span class="text-sm text-base-content/60">Per project. Pricing method to be confirmed with the client.</span>}>
+        <Card title="Quotation pricing">
           <PricingFields
             labor={form().labor_amount}
             markup={form().markup_pct}

@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "@solidjs/router";
 import { framesApi, type FrameTypeInput } from "../../api/frames";
 import { materialsApi } from "../../api/materials";
 import type { CutBasis, FrameTypeDetail, Material, OpeningStyle } from "../../types";
-import { Card, Field, PageHeader, SampleBadge } from "../../components/ui/Bits";
+import { Card, Field, PageHeader } from "../../components/ui/Bits";
 import { toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
 import { Async } from "../../components/ui/States";
@@ -113,7 +113,6 @@ function Editor(props: { materials: Material[]; frame: FrameTypeDetail | null })
     <form onSubmit={save} class="space-y-6">
       <PageHeader
         title={props.frame ? `Edit ${props.frame.name}` : "New frame type"}
-        badge={props.frame?.is_sample ? <SampleBadge /> : undefined}
         subtitle={<a href="/frame-types" class="link link-hover">Frame types</a>}
         actions={
           <>
@@ -175,7 +174,7 @@ function Editor(props: { materials: Material[]; frame: FrameTypeDetail | null })
         <div>
             <Card title="Preview">
               <p class="text-sm text-base-content/70">
-                Sample opening {len(PREVIEW.w)} x {len(PREVIEW.h)}
+                Opening {len(PREVIEW.w)} x {len(PREVIEW.h)}
               </p>
               <div class="mx-auto w-full max-w-xs">
                 <WindowDrawing window={{ width_mm: PREVIEW.w, height_mm: PREVIEW.h, frame_type_id: "preview", layout_id: null }} frames={[previewFrame()]} layouts={[]} dimensions />
@@ -187,7 +186,7 @@ function Editor(props: { materials: Material[]; frame: FrameTypeDetail | null })
           </div>
         </div>
 
-          <Card title="Parts list" actions={<span class="text-sm text-base-content/60">Length = (width or height) / divisor - deduction</span>}>
+          <Card title="Parts list" help="Length = (width or height) / divisor - deduction. A negative deduction adds length, for example sash overlap.">
             <div class="overflow-x-auto">
               <table class="table">
                 <thead>
@@ -253,12 +252,10 @@ function Editor(props: { materials: Material[]; frame: FrameTypeDetail | null })
                 <Icon name="plus" /> Add part
               </button>
             </div>
-            <p class="text-xs text-base-content/60">A negative deduction adds length (for example, sash overlap).</p>
           </Card>
 
           <div class="grid gap-6 lg:grid-cols-2">
-          <Card title="Glass rule">
-            <p class="text-sm text-base-content/60">Per panel: W / divisor - width deduction, H - height deduction</p>
+          <Card title="Glass rule" help="Per panel: W / divisor - width deduction, H - height deduction">
             <div class="grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
               <Field label="Width divisor">
                 <input class="input w-full" type="number" min="1" step="1" value={form().glass_width_divisor} onChange={(e) => set("glass_width_divisor", Math.max(1, Number(e.currentTarget.value) || 1))} />
