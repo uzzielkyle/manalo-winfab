@@ -1,4 +1,25 @@
 @import "tailwindcss";
+
+/* Bundled fonts (see src/index.tsx), so the PWA works offline. */
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-narrow: "Archivo Narrow", "Archivo", ui-sans-serif, sans-serif;
+  /* Codes and lengths use the narrow face with aligned digits. */
+  --font-mono: "Archivo Narrow", ui-monospace, monospace;
+}
+
+h1,
+h2,
+h3,
+.card-title {
+  font-family: var(--font-narrow);
+  letter-spacing: 0.005em;
+}
+
+.font-mono,
+table {
+  font-variant-numeric: tabular-nums;
+}
 @plugin "daisyui" {
   themes: false;
 }

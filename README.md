@@ -2,7 +2,7 @@
 
 Manalo WinFab is a window fabrication system for Manalo Glass And Aluminum Trading in Puerto Princesa. It will manage materials, frame types, customers and projects for the shop.
 
-This repository is currently a scaffold. No business features are implemented yet.
+The frontend is a working prototype with sample data and a mock data layer. The backend is still a scaffold.
 
 ## Repository layout
 
@@ -49,7 +49,7 @@ pnpm build      # type check and production build into dist/
 pnpm preview    # serve the production build
 ```
 
-In development, requests to `/api` are proxied to the backend at `http://localhost:8000`, so run both sides together.
+In development, requests to `/api` are proxied to the backend at `http://localhost:8000`. The current frontend is a prototype with a mock data layer. See [frontend/README.md](frontend/README.md) for demo accounts, resetting data, deploying to Vercel and where the real API plugs in.
 
 ### Logo and PWA icons
 

@@ -10,6 +10,8 @@
     "icons": "cp ../logo.png public/logo.png && pwa-assets-generator"
   },
   "dependencies": {
+    "@fontsource/archivo": "^5.3.1",
+    "@fontsource/archivo-narrow": "^5.3.1",
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.4",
     "solid-js": "^2.0.4"

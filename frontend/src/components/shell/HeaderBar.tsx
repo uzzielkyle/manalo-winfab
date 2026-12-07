@@ -55,13 +55,13 @@ export default function HeaderBar() {
       <div class="flex h-16 items-center gap-3 px-3 sm:px-5">
         <a href="/" class="flex items-center gap-3">
           <img src="/logo.png" alt="" class="h-10 w-10 object-contain" />
-          <span class="hidden text-lg font-semibold sm:inline">Manalo WinFab System</span>
+          <span class={["hidden text-lg font-semibold whitespace-nowrap", topbar() ? "2xl:inline" : "sm:inline"]}>Manalo WinFab System</span>
         </a>
         <Show when={topbar()}>
-          <nav class="ml-4 hidden flex-1 items-center gap-1 lg:flex" aria-label="Main">
+          <nav class="ml-2 hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto lg:flex" aria-label="Main">
             <For each={NAV.filter((n) => !n.admin || isAdmin())}>
               {(item) => (
-                <a href={item.href} class="nav-link btn btn-ghost px-3 font-medium">
+                <a href={item.href} class="nav-link btn btn-ghost shrink-0 px-3 font-medium">
                   {item.label}
                 </a>
               )}
