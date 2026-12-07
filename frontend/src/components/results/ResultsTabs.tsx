@@ -10,40 +10,72 @@ import GlassPlanTab from "./GlassPlanTab";
 import PurchaseTab from "./PurchaseTab";
 import QuotationTab from "./QuotationTab";
 
-const TABS = [
-  { id: "cuts", label: "Cut list" },
-  { id: "bars", label: "Bar cutting plan" },
-  { id: "glass", label: "Glass cutting plan" },
-  { id: "drawings", label: "Window drawings" },
-  { id: "purchase", label: "Purchase list" },
-  { id: "quote", label: "Quotation" },
-] as const;
+type TabId = "cuts" | "bars" | "glass" | "drawings" | "purchase" | "quote";
 
-type TabId = (typeof TABS)[number]["id"];
+const GROUPS: { label: string; tabs: { id: TabId; label: string }[] }[] = [
+  {
+    label: "Cutting",
+    tabs: [
+      { id: "cuts", label: "Cut list" },
+      { id: "bars", label: "Bar cutting plan" },
+      { id: "glass", label: "Glass cutting plan" },
+    ],
+  },
+  { label: "Drawings", tabs: [{ id: "drawings", label: "Window drawings" }] },
+  {
+    label: "Costing",
+    tabs: [
+      { id: "purchase", label: "Purchase list" },
+      { id: "quote", label: "Quotation" },
+    ],
+  },
+];
 
-export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Catalog; pricing: Pricing; quote: QuoteInfo; printHref?: string }) {
+/** Result tabs grouped as Cutting, Drawings and Costing. Without `quote`, the Quotation tab is hidden. */
+export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Catalog; pricing: Pricing; quote?: QuoteInfo; printHref?: string }) {
   const [search, setSearch] = useSearchParams<{ tab: string }>();
-  const tab = (): TabId => (TABS.find((t) => t.id === search.tab)?.id ?? "cuts");
+  const groups = () =>
+    GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((t) => t.id !== "quote" || props.quote) })).filter((g) => g.tabs.length > 0);
+  const tab = (): TabId => groups().flatMap((g) => g.tabs).find((t) => t.id === search.tab)?.id ?? "cuts";
+  const group = () => groups().find((g) => g.tabs.some((t) => t.id === tab())) ?? groups()[0]!;
+  const select = (id: TabId) => setSearch({ tab: id }, { replace: true });
   const result = createMemo(() => calculateJob(props.windows, props.catalog, props.pricing));
 
   return (
     <section class="border border-base-300 bg-base-100">
-      <div class="no-print overflow-x-auto border-b border-base-300">
-        <div role="tablist" class="tabs tabs-border flex-nowrap px-2">
-          <For each={TABS}>
-            {(t) => (
+      <div class="no-print border-b border-base-300">
+        <div role="tablist" aria-label="Result groups" class="tabs tabs-border flex-nowrap overflow-x-auto px-2">
+          <For each={groups()}>
+            {(g) => (
               <button
                 type="button"
                 role="tab"
-                class={["tab h-14 shrink-0 px-5 text-base", { "tab-active font-semibold": tab() === t.id }]}
-                aria-selected={tab() === t.id ? "true" : "false"}
-                onClick={() => setSearch({ tab: t.id }, { replace: true })}
+                class={["tab h-14 shrink-0 px-5 text-base", { "tab-active font-semibold": group().label === g.label }]}
+                aria-selected={group().label === g.label ? "true" : "false"}
+                onClick={() => select(g.tabs[0]!.id)}
               >
-                {t.label}
+                {g.label}
               </button>
             )}
           </For>
         </div>
+        <Show when={group().tabs.length > 1}>
+          <div role="tablist" aria-label={group().label} class="flex flex-wrap gap-2 bg-base-200/60 px-4 py-3">
+            <For each={group().tabs}>
+              {(t) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class={["btn btn-sm sm:btn-md", tab() === t.id ? "btn-primary" : "btn-ghost"]}
+                  aria-selected={tab() === t.id ? "true" : "false"}
+                  onClick={() => select(t.id)}
+                >
+                  {t.label}
+                </button>
+              )}
+            </For>
+          </div>
+        </Show>
       </div>
       <div class="p-4 sm:p-6">
         <Show when={result().warnings.length > 0}>
@@ -71,8 +103,8 @@ export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Cata
             <Match when={tab() === "purchase"}>
               <PurchaseTab result={result()} catalog={props.catalog} />
             </Match>
-            <Match when={tab() === "quote"}>
-              <QuotationTab info={props.quote} windows={props.windows} totals={result().totals} catalog={props.catalog} printHref={props.printHref} />
+            <Match when={tab() === "quote" ? props.quote : undefined}>
+              {(quote) => <QuotationTab info={quote()} windows={props.windows} totals={result().totals} catalog={props.catalog} printHref={props.printHref} />}
             </Match>
           </Switch>
         </Show>
