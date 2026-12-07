@@ -24,7 +24,7 @@ export function RoleSwitcher() {
     <div class="join" title="Demo only: switch role without logging out">
       <button
         type="button"
-        class={["btn join-item btn-sm sm:btn-md", isAdmin() ? "btn-primary" : "btn-ghost border-white/30 text-inherit"]}
+        class={["btn join-item btn-sm sm:btn-md", isAdmin() ? "btn-primary" : "btn-ghost border-base-300"]}
         aria-pressed={isAdmin() ? "true" : "false"}
         onClick={() => switchRole("admin")}
       >
@@ -32,7 +32,7 @@ export function RoleSwitcher() {
       </button>
       <button
         type="button"
-        class={["btn join-item btn-sm sm:btn-md", !isAdmin() ? "btn-primary" : "btn-ghost border-white/30 text-inherit"]}
+        class={["btn join-item btn-sm sm:btn-md", !isAdmin() ? "btn-primary" : "btn-ghost border-base-300"]}
         aria-pressed={isAdmin() ? "false" : "true"}
         onClick={() => switchRole("staff")}
       >
@@ -54,7 +54,7 @@ export default function HeaderBar() {
     <header class="app-bar no-print sticky top-0 z-30 border-b">
       <div class="flex h-16 items-center gap-3 px-3 sm:px-5">
         <a href="/" class="flex items-center gap-3">
-          <img src="/logo.png" alt="" class="h-10 w-10 rounded bg-white object-contain p-0.5" />
+          <img src="/logo.png" alt="" class="h-10 w-10 object-contain" />
           <span class="hidden text-lg font-semibold sm:inline">Manalo WinFab System</span>
         </a>
         <Show when={topbar()}>
@@ -74,7 +74,7 @@ export default function HeaderBar() {
           <div class="dropdown dropdown-end">
             <button type="button" tabindex="0" class="btn btn-ghost px-2 sm:px-3" aria-label="Account menu">
               <span class="hidden max-w-32 truncate md:inline">{session()?.user.full_name}</span>
-              <span class="badge badge-sm border-white/30 bg-white/15 text-inherit uppercase">{session()?.role}</span>
+              <span class="badge badge-neutral badge-sm uppercase">{session()?.role}</span>
             </button>
             <ul tabindex="0" class="menu dropdown-content text-base-content z-40 mt-2 w-56 border border-base-300 bg-base-100 p-2 shadow">
               <li class="menu-title">Signed in as {session()?.user.username}</li>
