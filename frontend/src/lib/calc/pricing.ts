@@ -2,8 +2,8 @@ import type { AccessoryLine, CutPiece, GlassPiece, Material, Pricing, QuoteTotal
 
 /**
  * PLACEHOLDER pricing until the client confirms their method:
- * window unit price = material cost per unit x (1 + markup %),
- * total = sum of window amounts + labor - discount.
+ * window unit price = material cost per unit,
+ * total = subtotal + markup (subtotal x markup %) + labor - discount.
  * Profile cost is spread by length used (price / bar length per mm).
  */
 export function materialCostByWindow(
@@ -33,14 +33,13 @@ export function materialCostByWindow(
 export const round2 = (v: number) => Math.round(v * 100) / 100;
 
 export function quoteTotals(windows: { id: string; quantity: number }[], costByWindow: Map<string, number>, pricing: Pricing): QuoteTotals {
-  const factor = 1 + pricing.markup_pct / 100;
   const prices: WindowPrice[] = windows.map((w) => {
     const material = costByWindow.get(w.id) ?? 0;
-    const qty = Math.max(1, w.quantity);
-    const unit = round2((material / qty) * factor);
+    const unit = round2(material / Math.max(1, w.quantity));
     return { window_id: w.id, material_cost: round2(material), unit_price: unit, amount: round2(unit * w.quantity) };
   });
   const subtotal = round2(prices.reduce((s, p) => s + p.amount, 0));
-  const total = round2(subtotal + pricing.labor_amount - pricing.discount_amount);
-  return { windows: prices, subtotal, labor: pricing.labor_amount, discount: pricing.discount_amount, total };
+  const markup = round2((subtotal * pricing.markup_pct) / 100);
+  const total = round2(subtotal + markup + pricing.labor_amount - pricing.discount_amount);
+  return { windows: prices, subtotal, markup_pct: pricing.markup_pct, markup, labor: pricing.labor_amount, discount: pricing.discount_amount, total };
 }

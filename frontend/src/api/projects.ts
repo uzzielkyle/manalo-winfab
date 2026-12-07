@@ -32,6 +32,11 @@ export function nextQuoteNumber(): string {
 /** Future: /api/projects (windows nested in the payload) */
 export const projectsApi = {
   list: base.list,
+  /** Projects with their windows. Future: GET /api/projects?include=windows */
+  async listDetailed(): Promise<ProjectDetail[]> {
+    await delay();
+    return read("projects").map((p) => ({ ...p, windows: windowsOf(p.id) }));
+  },
   async get(id: string): Promise<ProjectDetail> {
     await delay();
     const project = findOr404(read("projects"), id, "Project");

@@ -87,6 +87,8 @@ export interface WindowPrice {
 export interface QuoteTotals {
   windows: WindowPrice[];
   subtotal: number;
+  markup_pct: number;
+  markup: number;
   labor: number;
   discount: number;
   total: number;

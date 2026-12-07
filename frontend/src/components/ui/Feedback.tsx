@@ -61,7 +61,7 @@ export function toast(text: string, kind: Toast["kind"] = "success") {
 export function ToastHost() {
   return (
     <Show when={toasts().length > 0}>
-      <div class="toast toast-top toast-end z-[70] no-print">
+      <div class="toast toast-top toast-center top-16 z-[70] no-print">
         <For each={toasts()}>
           {(t) => (
             <div role="status" class={["alert", { "alert-success": t.kind === "success", "alert-error": t.kind === "error", "alert-info": t.kind === "info" }]}>

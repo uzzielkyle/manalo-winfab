@@ -5,7 +5,7 @@ import { NAV } from "./nav";
 
 export default function Sidebar() {
   return (
-    <aside class="no-print sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-base-300 bg-base-100 lg:block">
+    <aside class="no-print sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r lg:block app-bar">
       <nav aria-label="Main">
         <ul class="menu w-full gap-1 p-3 text-base">
           <For each={NAV.filter((n) => !n.admin || isAdmin())}>
@@ -19,7 +19,7 @@ export default function Sidebar() {
             )}
           </For>
         </ul>
-        {!isAdmin() && <p class="px-6 py-2 text-xs text-base-content/60">Staff view: admin screens are hidden.</p>}
+        {!isAdmin() && <p class="px-6 py-2 text-xs opacity-70">Staff view: admin screens are hidden.</p>}
       </nav>
     </aside>
   );

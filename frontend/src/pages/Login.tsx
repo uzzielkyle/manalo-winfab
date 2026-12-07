@@ -39,7 +39,7 @@ export default function Login() {
       <div class="flex items-center gap-3">
         <img src="/logo.png" alt="Manalo logo" class="h-14 w-14 object-contain" />
         <div>
-          <p class="text-2xl font-semibold">Manalo WinFab</p>
+          <p class="text-2xl font-semibold">Manalo WinFab System</p>
           <p class="text-sm text-base-content/70">Manalo Glass And Aluminum Trading</p>
         </div>
       </div>
