@@ -1,9 +1,9 @@
 import { render } from "@solidjs/web";
 import { Router } from "./router";
-import Layout from "./components/Layout";
+import AppShell from "./components/shell/AppShell";
 import "./index.css";
 
 render(
-  () => <Router>{(props) => <Layout>{props.children}</Layout>}</Router>,
+  () => <Router>{(props) => <AppShell>{props.children}</AppShell>}</Router>,
   document.getElementById("root")!,
 );
