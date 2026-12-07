@@ -19,7 +19,7 @@ export function PageHeader(props: { title: string; subtitle?: JSX.Element; actio
 
 export function SampleBadge() {
   return (
-    <span class="badge badge-warning badge-soft font-medium" title="Placeholder values. Real values come from the client.">
+    <span class="badge badge-warning font-medium" title="Placeholder values. Real values come from the client.">
       Sample values
     </span>
   );
