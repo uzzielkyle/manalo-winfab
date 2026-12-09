@@ -1,6 +1,6 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { Portal } from "@solidjs/web";
-import { AMBER_COLORS, AMBER_DEFAULTS, AMBER_DESIGNS, AMBER_DESIGN_BY_ID } from "../../lib/amber/catalog";
+import { AMBER_COLORS, AMBER_DEFAULTS, AMBER_DESIGN_BY_ID } from "../../lib/amber/catalog";
 import { estimateAmber } from "../../lib/amber/estimate";
 import { AMBER_MATERIALS } from "../../lib/amber/materials";
 import { num, parseLen } from "../../lib/amber/numeric";
@@ -10,11 +10,11 @@ import type { AmberItem, AmberSettings, AmberUnit } from "../../lib/amber/types"
 import { money } from "../../lib/format";
 import type { JobWindow } from "../../types";
 import Modal from "../ui/Modal";
-import { AmberInput, AmberPanelFields, AmberSelect, templateChoices } from "./AmberFields";
+import { AmberInput, AmberPanelDimensions, AmberPanelFields, AmberSelect } from "./AmberFields";
+import AmberTemplateField from "./AmberTemplateField";
 import AmberDrawing from "./AmberDrawing";
 import TubularFields from "./TubularFields";
 
-const seriesChoices = [...new Set(AMBER_DESIGNS.map((design) => design.series))].map((v) => ({ v, t: v }));
 const colorChoices = AMBER_COLORS.map((v) => ({ v, t: v }));
 const glassChoices = AMBER_MATERIALS.filter((m) => m.category === "glass").map((m) => ({ v: m.id, t: m.name }));
 
@@ -24,16 +24,11 @@ export default function AmberItemEditor(props: {
 }) {
   const initial = props.item.amber!;
   const [draft, setDraft] = createSignal(initial);
-  const [series, setSeries] = createSignal(AMBER_DESIGN_BY_ID.get(initial.designId)?.series ?? "");
-  const [family, setFamily] = createSignal(AMBER_DESIGN_BY_ID.get(initial.designId)?.family ?? "");
   const [label, setLabel] = createSignal(props.item.label);
   const [qty, setQty] = createSignal(String(props.item.quantity));
   const [error, setError] = createSignal("");
   const settings = () => ({ ...AMBER_DEFAULTS, ...props.settings });
   const patch = (change: Partial<AmberItem>) => setDraft((item) => ({ ...item, ...change }));
-  const designs = () => AMBER_DESIGNS.filter((design) => !series() || design.series === series());
-  const families = () => [...new Set(designs().map((design) => design.family))].map((v) => ({ v, t: v }));
-  const templates = () => designs().filter((design) => !family() || design.family === family());
   const selected = () => AMBER_DESIGN_BY_ID.get(draft().designId);
   const width = () => parseLen(draft().w, draft().unit);
   const height = () => parseLen(draft().h, draft().unit);
@@ -65,14 +60,7 @@ export default function AmberItemEditor(props: {
     }
     props.onSave({ ...props.item, label: label().trim(), quantity: Math.round(num(qty())), width_mm: width(), height_mm: height(), amber: draft() });
   };
-  const setDesign = (designId: string) => {
-    const design = AMBER_DESIGN_BY_ID.get(designId);
-    if (design) {
-      setSeries(design.series);
-      setFamily(design.family);
-    }
-    patch({ designId, ...(design?.series === "TUBULAR" && !draft().frameType ? { frameType: "PTUBULA-01" } : {}) });
-  };
+
 
   return (
     <Portal>
@@ -80,23 +68,13 @@ export default function AmberItemEditor(props: {
         actions={<><button type="button" class="btn btn-ghost" onClick={props.onClose}>Cancel</button><button type="button" class="btn btn-primary" onClick={save}>Save item</button></>}>
         <div class="space-y-4">
           <Show when={error()}><p role="alert" class="alert alert-error alert-soft">{error()}</p></Show>
+          <AmberTemplateField label="Template" designId={draft().designId} color={draft().color} glassId={draft().glassId}
+            onChoose={(design) => patch({ designId: design.id, ...(design.series === "TUBULAR" && !draft().frameType ? { frameType: "PTUBULA-01" } : {}) })} />
           <div class="grid gap-3 sm:grid-cols-3">
-            <AmberSelect label="Series" value={series()} options={seriesChoices} empty="All series" onChange={(value) => {
-              setSeries(value);
-              setFamily("");
-              patch({ designId: "" });
-            }} />
-            <AmberSelect label="Design family" value={family()} options={families()} empty="All families" onChange={(value) => {
-              setFamily(value);
-              patch({ designId: "" });
-            }} />
-            <AmberSelect label="Template" value={draft().designId} options={templateChoices(templates())} empty="Select template" onChange={setDesign} />
             <AmberInput label="Tag" value={label()} onInput={setLabel} />
             <AmberInput label="Location" value={draft().location} onInput={(location) => patch({ location })} />
             <AmberInput label="Quantity" value={qty()} numeric onInput={setQty} />
             <AmberSelect label="Measurement unit" value={draft().unit} options={[{ v: "mm", t: "Millimeters" }, { v: "in", t: "Inches" }]} onChange={(unit) => patch({ unit: unit as AmberUnit })} />
-            <AmberInput label={`Width (${draft().unit})`} value={draft().w} placeholder={draft().unit === "in" ? "e.g. 48 1/4" : "e.g. 1200"} onInput={(w) => patch({ w })} />
-            <AmberInput label={`Height (${draft().unit})`} value={draft().h} onInput={(h) => patch({ h })} />
             <Show when={selected()?.id !== "DGLASSONLY-1"}>
               <AmberSelect label="Frame finish" value={draft().color} options={colorChoices} onChange={(color) => patch({ color })} />
             </Show>
@@ -104,26 +82,20 @@ export default function AmberItemEditor(props: {
               <AmberSelect label="Glass type" value={draft().glassId} options={glassChoices} onChange={(glassId) => patch({ glassId })} />
             </Show>
           </div>
-          <Show when={family() && !draft().designId && templates().length > 1}>
-            <div class="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
-              <For each={templates()}>
-                {(design) => (
-                  <button type="button" class="rounded-box border border-base-300 p-2 text-center text-xs hover:border-primary" onClick={() => setDesign(design.id)}>
-                    <AmberDrawing item={{ ...draft(), designId: design.id, w: 1500, h: 1050, unit: "mm" }} size={112} />
-                    <span class="mt-2 block">{design.name} ({design.code})</span>
-                  </button>
-                )}
-              </For>
-            </div>
+          <Show when={selected()}>
+            <section class="space-y-4 border border-base-300 bg-base-200 p-4" aria-label="Drawing and dimensions">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <AmberInput label={`Width (${draft().unit})`} value={draft().w} placeholder={draft().unit === "in" ? "e.g. 48 1/4" : "e.g. 1200"} onInput={(w) => patch({ w })} />
+                <AmberInput label={`Height (${draft().unit})`} value={draft().h} placeholder={draft().unit === "in" ? "e.g. 48 1/4" : "e.g. 1200"} onInput={(h) => patch({ h })} />
+                <AmberPanelDimensions designId={draft().designId} unit={draft().unit} options={draft()} onChange={patch} />
+              </div>
+              <Show when={selected()?.series === "TUBULAR"} fallback={<AmberDrawing item={draft()} dimensions />}>
+                <TubularFields item={draft()} onChange={patch} />
+              </Show>
+            </section>
           </Show>
-          <AmberPanelFields designId={draft().designId} unit={draft().unit} options={draft()} cfg={draft().panelCfg} onCfg={(panelCfg) => patch({ panelCfg })} onChange={patch} />
-          <Show when={selected()?.series === "TUBULAR"}>
-            <TubularFields item={draft()} onChange={patch} />
-          </Show>
+          <AmberPanelFields showDimensions={false} designId={draft().designId} unit={draft().unit} options={draft()} cfg={draft().panelCfg} onCfg={(panelCfg) => patch({ panelCfg })} onChange={patch} />
           <Show when={preview()}>
-            <div class="border border-base-300 bg-base-200 p-4">
-              <AmberDrawing item={draft()} dimensions />
-            </div>
             <div class="overflow-x-auto">
               <table class="table table-sm">
                 <thead><tr><th>Cut list per set</th><th>Size / billable quantity</th><th class="text-right">Cost</th></tr></thead>

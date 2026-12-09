@@ -1,15 +1,18 @@
-import { createMemo, For, Show } from "solid-js";
-import { AMBER_DESIGNS, AMBER_DESIGN_BY_ID, TUBULAR_INSERT_EXCLUDE } from "../../lib/amber/catalog";
+import { createMemo, createSignal, For, Show } from "solid-js";
+import { AMBER_DESIGN_BY_ID, TUBULAR_INSERT_EXCLUDE } from "../../lib/amber/catalog";
+import { SHOP_TEMPLATES } from "../../lib/amber/shopTemplates";
 import { AMBER_MATERIALS } from "../../lib/amber/materials";
 import { parseLen } from "../../lib/amber/numeric";
 import { frameTypes, hingeTypes } from "../../lib/amber/options";
 import { mergeTubularSplit, splitTubularLeaf, tubularRootTree, tubularTreeLayout, TUBULAR_THICKNESS } from "../../lib/amber/tubular";
 import type { AmberItem, TubularLeaf, TubularNode } from "../../lib/amber/types";
-import { AmberInput, AmberPanelFields, AmberSelect, templateChoices } from "./AmberFields";
+import { AmberInput, AmberPanelFields, AmberSelect } from "./AmberFields";
 
-const insertTemplates = AMBER_DESIGNS.filter((design) => !TUBULAR_INSERT_EXCLUDE.includes(design.series));
-const insertSeries = [...new Set(insertTemplates.map((design) => design.series))].map((v) => ({ v, t: v }));
-const screenTemplates = AMBER_DESIGNS.filter((design) => design.series === "SCREEN");
+import TubularDrawing from "./TubularDrawing";
+import AmberTemplateField from "./AmberTemplateField";
+
+const insertTemplates = SHOP_TEMPLATES.filter((design) => !TUBULAR_INSERT_EXCLUDE.includes(design.series));
+const screenTemplates = SHOP_TEMPLATES.filter((design) => design.series === "SCREEN");
 const glassChoices = AMBER_MATERIALS.filter((m) => m.category === "glass").map((m) => ({ v: m.id, t: m.name }));
 
 function updateNode(node: TubularNode, id: string, update: (node: TubularNode) => TubularNode): TubularNode {
@@ -18,6 +21,15 @@ function updateNode(node: TubularNode, id: string, update: (node: TubularNode) =
 }
 
 export default function TubularFields(props: { item: AmberItem; onChange: (patch: Partial<AmberItem>) => void }) {
+  const [active, setActive] = createSignal<string>();
+  const openingControls = new Map<string, HTMLElement>();
+  const dividerControls = new Map<string, HTMLElement>();
+  const inspect = (id: string, kind: "leaf" | "divider" | "bottomseg") => {
+    setActive(id);
+    const control = (kind === "divider" ? dividerControls : openingControls).get(id);
+    control?.focus({ preventScroll: true });
+    control?.scrollIntoView({ block: "nearest" });
+  };
   const tree = createMemo(() => tubularRootTree(props.item));
   const W = () => parseLen(props.item.w, props.item.unit);
   const H = () => parseLen(props.item.h, props.item.unit);
@@ -36,6 +48,12 @@ export default function TubularFields(props: { item: AmberItem; onChange: (patch
         <AmberSelect label="Frame profile" value={props.item.frameType ?? "PTUBULA-01"} options={frameTypes()} onChange={(frameType) => props.onChange({ frameType })} />
         <AmberSelect label="Corner connection" value={props.item.cornerConnection || "overlap"} options={[{ v: "overlap", t: "Side frame overlap" }, { v: "miter", t: "45° cut connection" }]} onChange={(cornerConnection) => props.onChange({ cornerConnection })} />
       </div>
+      <Show when={W() > 0 && H() > 0}>
+        <TubularDrawing item={props.item}
+          onSplit={(id, direction, fraction) => setTree(splitTubularLeaf(tree(), id, direction, fraction))}
+          onMove={(id, frac) => setTree(updateNode(tree(), id, (node) => node.leaf ? node : { ...node, frac }))}
+          onInspect={inspect} />
+      </Show>
       <For each={layout().dividers} keyed={(divider) => divider.node.id}>
         {(divider, i) => {
           const vertical = () => divider().orient === "v";
@@ -53,7 +71,8 @@ export default function TubularFields(props: { item: AmberItem; onChange: (patch
             setTree(updateNode(tree(), d.node.id, (node) => node.leaf ? node : { ...node, frac }));
           };
           return (
-            <div class="grid items-end gap-3 border border-base-300 p-3 sm:grid-cols-[1fr_1fr_auto]">
+            <div ref={(element) => dividerControls.set(divider().node.id, element)} tabindex="-1"
+              class={["grid items-end gap-3 border p-3 sm:grid-cols-[1fr_1fr_auto]", active() === divider().node.id ? "border-primary" : "border-base-300"]}>
               <AmberInput label={`Divider ${i() + 1} from ${vertical() ? "left" : "top"} (${props.item.unit})`} value={entered(center())} onCommit={(value) => position(value, false)} />
               <AmberInput label={`Divider ${i() + 1} from ${vertical() ? "right" : "bottom"} (${props.item.unit})`} value={entered(span() - center())} onCommit={(value) => position(value, true)} />
               <button type="button" class="btn btn-outline" onClick={() => setTree(mergeTubularSplit(tree(), divider().node.id))}>Remove divider</button>
@@ -65,10 +84,10 @@ export default function TubularFields(props: { item: AmberItem; onChange: (patch
         {(box, i) => {
           const leaf = () => box().node;
           const set = (patch: Partial<TubularLeaf>) => setLeaf(leaf().id, patch);
-          const templates = () => insertTemplates.filter((d) => d.series === leaf().series);
           const mode = () => leaf().kind === "sections" ? "sections" : leaf().noGlassPanel ? "empty" : leaf().sobcOnly ? "sobc" : "glass";
           return (
-            <fieldset class="space-y-3 border border-base-300 p-3">
+            <fieldset ref={(element) => openingControls.set(leaf().id, element)} tabindex="-1"
+              class={["space-y-3 border p-3", active() === leaf().id ? "border-primary" : "border-base-300"]}>
               <legend class="px-1 font-medium">Opening {i() + 1} · {entered(box().w)} × {entered(box().h)} {props.item.unit}</legend>
               <div class="flex flex-wrap gap-2">
                 <button type="button" class="btn btn-sm btn-outline" onClick={() => setTree(splitTubularLeaf(tree(), leaf().id, "v", 0.5))}>Split vertically</button>
@@ -85,8 +104,9 @@ export default function TubularFields(props: { item: AmberItem; onChange: (patch
               </Show>
               <Show when={leaf().kind === "sections"}>
                 <div class="grid gap-3 sm:grid-cols-2">
-                  <AmberSelect label="Insert series" value={leaf().series} options={insertSeries} empty="Select series" onChange={(series) => set({ series, designId: "" })} />
-                  <AmberSelect label="Insert template" value={leaf().designId} options={templateChoices(templates())} empty="Select template" onChange={(designId) => set({ designId })} />
+                  <AmberTemplateField label="Insert template" templates={insertTemplates} designId={leaf().designId}
+                    color={props.item.color} glassId={leaf().glassId || props.item.glassId}
+                    onChoose={(design) => set({ designId: design.id, series: design.series, family: design.family })} />
                   <AmberSelect label="Insert glass" value={leaf().glassId} options={glassChoices} empty="Use frame glass" onChange={(glassId) => set({ glassId })} />
                 </div>
                 <AmberPanelFields designId={leaf().designId ?? ""} unit={props.item.unit} options={leaf()} cfg={leaf().cfgN} onCfg={(cfgN) => set({ cfgN })} onChange={set} />
@@ -96,7 +116,9 @@ export default function TubularFields(props: { item: AmberItem; onChange: (patch
                     Attach custom screen
                   </label>
                   <Show when={leaf().frameScreen === "with"}>
-                    <AmberSelect label="Attached screen template" value={leaf().frameScreenDesignId} options={templateChoices(screenTemplates)} empty="Select template" onChange={(frameScreenDesignId) => set({ frameScreenDesignId })} />
+                    <AmberTemplateField label="Attached screen template" templates={screenTemplates} designId={leaf().frameScreenDesignId}
+                      color={props.item.color} glassId={props.item.glassId}
+                      onChoose={(design) => set({ frameScreenDesignId: design.id, frameScreenFamily: design.family })} />
                     <Show when={leaf().frameScreenDesignId}>
                       <AmberSelect label="Attached screen hinge" value={leaf().frameScreenHingeType} options={hingeTypes(AMBER_DESIGN_BY_ID.get(leaf().frameScreenDesignId ?? ""))} empty="None selected" onChange={(frameScreenHingeType) => set({ frameScreenHingeType })} />
                     </Show>

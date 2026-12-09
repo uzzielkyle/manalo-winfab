@@ -1,7 +1,7 @@
 import { For, Show } from "solid-js";
 import { AMBER_DESIGN_BY_ID } from "../../lib/amber/catalog";
 import { bracketTypes, hingeTypes, isSlider, lockTypes, optionsFor, panelCfgs, rollerTypes, SCREEN_OPTS } from "../../lib/amber/options";
-import type { AmberDesign, AmberUnit, PanelOptions } from "../../lib/amber/types";
+import type { AmberUnit, PanelOptions } from "../../lib/amber/types";
 import { Field } from "../ui/Bits";
 
 export interface Choice { v: string; t: string }
@@ -28,13 +28,10 @@ export function AmberInput(props: { label: string; value?: string | number | nul
   );
 }
 
-export function templateChoices(templates: AmberDesign[]) {
-  return templates.map((design) => ({ v: design.id, t: `${design.name} (${design.code})` }));
-}
-
 export function AmberPanelFields(props: {
   designId: string; unit: AmberUnit; options: PanelOptions; cfg?: string;
   onChange: (value: Partial<PanelOptions>) => void; onCfg: (value: string) => void;
+  showDimensions?: boolean;
 }) {
   const design = () => AMBER_DESIGN_BY_ID.get(props.designId);
   const available = () => optionsFor(design());
@@ -61,6 +58,23 @@ export function AmberPanelFields(props: {
           {input("frenchRows", "French grid rows")}
         </Show>
       </Show>
+      <Show when={props.showDimensions !== false}>
+        <AmberPanelDimensions designId={props.designId} unit={props.unit} options={props.options} onChange={props.onChange} />
+      </Show>
+    </div>
+  );
+}
+
+
+export function AmberPanelDimensions(props: {
+  designId: string; unit: AmberUnit; options: PanelOptions; onChange: (value: Partial<PanelOptions>) => void;
+}) {
+  const design = () => AMBER_DESIGN_BY_ID.get(props.designId);
+  const available = () => optionsFor(design());
+  const input = (key: keyof PanelOptions, label: string) => <AmberInput label={label} value={props.options[key]} onInput={(value) => props.onChange({ [key]: value })} />;
+
+  return (
+    <>
       <Show when={available().sh}>{input("sh", `Sash height (${props.unit})`)}</Show>
       <Show when={available().dualH}>
         {input("h1", `Middle height (${props.unit})`)}
@@ -70,6 +84,6 @@ export function AmberPanelFields(props: {
         {(i) => input(`h${i}` as keyof PanelOptions, `Row ${i} height (${props.unit})`)}
       </For>
       <Show when={design()?.layout === "Mix"}>{input("w1", `Flanking panel width (${props.unit})`)}</Show>
-    </div>
+    </>
   );
 }

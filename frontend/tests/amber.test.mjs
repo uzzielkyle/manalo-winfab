@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { AMBER_DESIGNS, AMBER_DEFAULTS } from "../src/lib/amber/catalog.ts";
 import { AMBER_MATERIALS } from "../src/lib/amber/materials.ts";
+import { SHOP_TEMPLATES, shopSeries } from "../src/lib/amber/shopTemplates.ts";
 import { compute } from "../src/lib/amber/engine.ts";
 import { amberJob, estimateAmber } from "../src/lib/amber/estimate.ts";
 import { amberDrawing } from "../src/lib/amber/drawing.ts";
@@ -46,6 +47,13 @@ test("complete original template and fresh-account material catalogs", () => {
   assert.equal(fingerprint(AMBER_MATERIALS), oracle.materials);
   assert.equal(fingerprint(seedMaterials), seedOracle.materials);
   assert.equal(AMBER_DESIGNS.length, oracle.templates.length);
+});
+
+test("the item picker offers workbook series and retains Glass as a template category", () => {
+  const workbook = new Set(AMBER_MATERIALS.map((material) => material.series));
+  assert.ok(SHOP_TEMPLATES.every((template) => workbook.has(shopSeries(template))));
+  assert.equal(SHOP_TEMPLATES.filter((template) => shopSeries(template) === "Glass").length, 2);
+  assert.deepEqual(AMBER_DESIGNS.filter((template) => !SHOP_TEMPLATES.includes(template)).map((template) => template.series), ["FD100"]);
 });
 
 for (const [id, count, expected] of oracle.templates) {

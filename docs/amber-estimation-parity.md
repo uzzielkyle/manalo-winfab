@@ -68,3 +68,9 @@ Default contingency, production and markup are 15%, 30% and 50% respectively. Ea
 From `frontend`, use Node.js 22.18+ and run `pnpm typecheck`, `pnpm build` and `pnpm test`. The tests use Node's built-in runner. The original HTML and uploaded workbook are unnecessary to run the checked-in fixtures.
 
 The production build was also exercised in Chromium. The smoke check covered the item preview, a customer-free project and its print view, the cut and purchase tabs, the uploaded catalog, quick-estimate reload, and editing a tubular divider on a 390 px viewport.
+
+## Add Item template selection and drawing
+
+Add Item opens the item form. Choose Template opens a separate gallery with series, design family, and illustrated variants. The workbook determines the offered series. Its Glass category contains the Glass Only and Glass with SOBC templates. FD100 is unavailable for new selection. The calculation catalog retains legacy IDs so saved estimates still open.
+
+Windows and doors expose their available dimensions beside the live elevation, including sash height, fixed-light row heights, and flank widths where the source template supports them. To draw a combination, select Tubular Section Frame. Divide its elevation using a drag or the vertical and horizontal tools, then tap an opening to choose or replace its window, door, glass, or screen configuration. Divider positions, inserts, and dimensions feed the same cut lists, purchase quantities, and quotations.
