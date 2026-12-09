@@ -14,7 +14,7 @@ export default function QuotationPrintPage() {
   const params = useParams();
   const data = createMemo(async () => {
     const project = await projectsApi.get(params.id ?? "");
-    const [catalog, settings, customer] = await Promise.all([loadCatalog(), settingsApi.get(), customersApi.get(project.customer_id).catch(() => null)]);
+    const [catalog, settings, customer] = await Promise.all([loadCatalog(), settingsApi.get(), project.customer_id ? customersApi.get(project.customer_id).catch(() => null) : null]);
     return { project, catalog, settings, customer, result: calculateJob(project.windows, catalog, project) };
   });
 

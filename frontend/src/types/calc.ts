@@ -1,7 +1,9 @@
+import type { AmberItem, AmberSettings } from "../lib/amber/types";
+import type { GuillotineCut } from "../lib/amber/nesting";
 import type { ID } from "./common";
 import type { FrameTypeDetail } from "./frame";
 import type { Layout } from "./layout";
-import type { Material, PriceUnit } from "./material";
+import type { Material, MaterialKind } from "./material";
 
 /** Everything the calculator needs to know about the catalog. */
 export interface Catalog {
@@ -20,12 +22,15 @@ export interface JobWindow {
   width_mm: number;
   height_mm: number;
   quantity: number;
+  amber?: AmberItem;
 }
 
 export interface Pricing {
   labor_amount: number;
   markup_pct: number;
   discount_amount: number;
+  mobilization_amount?: number;
+  amber_settings?: Partial<AmberSettings>;
 }
 
 /** One cut length for one window. qty already includes window quantity. */
@@ -36,6 +41,9 @@ export interface CutPiece {
   profile_id: ID;
   length_mm: number;
   qty: number;
+  billable?: string;
+  unit_price?: number;
+  cost?: number;
 }
 
 export interface GlassPiece {
@@ -45,6 +53,10 @@ export interface GlassPiece {
   width_mm: number;
   height_mm: number;
   qty: number;
+  part?: string;
+  billable?: string;
+  unit_price?: number;
+  cost?: number;
 }
 
 export interface AccessoryLine {
@@ -52,11 +64,19 @@ export interface AccessoryLine {
   window_label: string;
   accessory_id: ID;
   qty: number;
+  unit?: string;
+  unit_price?: number;
+  cost?: number;
+  width_mm?: number;
+  height_mm?: number;
+  count?: number;
+  billable?: number;
 }
 
 export interface PackedBar {
   /** Cut lengths in mm, in cutting order. */
   cuts: number[];
+  cut_labels?: string[];
   leftover_mm: number;
 }
 
@@ -83,12 +103,14 @@ export interface PlacedPiece {
 export interface CutSheet {
   pieces: PlacedPiece[];
   used_area_mm2: number;
+  cut_sequence?: GuillotineCut[];
 }
 
 export interface SheetPlan {
   material_id: ID;
   sheet_width_mm: number;
   sheet_height_mm: number;
+  stock_kind?: "roll" | "sheet";
   sheets: CutSheet[];
   /** Pieces that do not fit the stock sheet in either direction. */
   oversize: { label: string; width_mm: number; height_mm: number }[];
@@ -97,7 +119,7 @@ export interface SheetPlan {
 export interface PurchaseLine {
   material_id: ID;
   qty: number;
-  unit: PriceUnit;
+  unit: string;
   unit_price: number;
   cost: number;
 }
@@ -117,6 +139,9 @@ export interface QuoteTotals {
   labor: number;
   discount: number;
   total: number;
+  vat?: number;
+  vat_pct?: number;
+  mobilization?: number;
 }
 
 export interface JobResult {
@@ -128,4 +153,6 @@ export interface JobResult {
   purchase: PurchaseLine[];
   totals: QuoteTotals;
   warnings: string[];
+  amberMaterialTotals?: { usable: number; scrap: number; materialTotal: number };
+  amberMaterials?: Record<ID, { name: string; code: string; kind: MaterialKind }>;
 }

@@ -4,12 +4,11 @@ import SheetDiagram from "../drawings/SheetDiagram";
 import { len } from "../../lib/format";
 
 export default function GlassPlanTab(props: { result: JobResult; catalog: Catalog }) {
-  const name = (id: string) => props.catalog.materials.find((m) => m.id === id)?.name ?? id;
+  const name = (id: string) => (props.result.amberMaterials?.[id]?.name ?? props.catalog.materials.find((m) => m.id === id)?.name) ?? id;
   return (
     <div class="space-y-6">
       <p class="text-sm text-base-content/70">
-        Glass pieces packed onto stock sheets with straight edge-to-edge cuts (guillotine), the way glass is scored and snapped. Pieces may be turned to fit. Hatched area is offcut. Sheet sizes are set per glass type in
-        Materials.
+        Glass pieces packed onto stock sheets with straight edge-to-edge cuts (guillotine), the way glass is scored and snapped. Pieces may be turned to fit. Hatched area is offcut. Stock dimensions determine what fits on each sheet or roll.
       </p>
       <Show when={props.result.glassPlans.length > 0} fallback={<p class="text-base-content/60">No glass with a stock sheet size in this job.</p>}>
         <For each={props.result.glassPlans} keyed={false}>
@@ -22,7 +21,7 @@ export default function GlassPlanTab(props: { result: JobResult; catalog: Catalo
                 <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                   <h3 class="text-lg font-semibold">{name(plan().material_id)}</h3>
                   <p class="text-sm text-base-content/70">
-                    {plan().sheets.length} sheet(s) of {len(plan().sheet_width_mm)} x {len(plan().sheet_height_mm)} · {pieces()} pieces · waste{" "}
+                    {plan().sheets.length} {plan().stock_kind ?? "sheet"}(s) of {len(plan().sheet_width_mm)} x {len(plan().sheet_height_mm)} · {pieces()} pieces · waste{" "}
                     {sheetArea() > 0 ? Math.round((1 - used() / sheetArea()) * 100) : 0}%
                   </p>
                 </div>

@@ -19,7 +19,7 @@ export default function Dashboard() {
     const recent = [...projects]
       .sort((a, b) => b.date.localeCompare(a.date))
       .slice(0, RECENT)
-      .map((p) => ({ ...p, customer: names.get(p.customer_id) ?? "Unknown", total: calculateJob(p.windows, catalog, p).totals.total }));
+      .map((p) => ({ ...p, customer: (p.customer_id ? names.get(p.customer_id) : undefined) ?? "No customer", total: calculateJob(p.windows, catalog, p).totals.total }));
     return { projects, customers, recent };
   });
 

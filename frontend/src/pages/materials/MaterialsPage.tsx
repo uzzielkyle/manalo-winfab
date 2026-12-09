@@ -10,13 +10,15 @@ import { Async, EmptyState } from "../../components/ui/States";
 import UnitInput from "../../components/ui/UnitInput";
 import RequireAdmin from "../../components/shell/RequireAdmin";
 import { errorMessage, len, money } from "../../lib/format";
+import AmberCatalog from "./AmberCatalog";
 import MaterialForm, { emptyMaterial, type MaterialDraft } from "./MaterialForm";
 
-const TABS: { kind: MaterialKind | "shop"; label: string }[] = [
+const TABS: { kind: MaterialKind | "shop" | "amber"; label: string }[] = [
   { kind: "profile", label: "Profiles" },
   { kind: "glass", label: "Glass" },
   { kind: "accessory", label: "Accessories" },
   { kind: "shop", label: "Cutting settings" },
+  { kind: "amber", label: "Fabrication catalog" },
 ];
 
 export default function MaterialsPage() {
@@ -29,7 +31,7 @@ export default function MaterialsPage() {
 
 function Materials() {
   const data = createMemo(() => Promise.all([materialsApi.list(), settingsApi.get()]));
-  const [tab, setTab] = createSignal<MaterialKind | "shop">("profile");
+  const [tab, setTab] = createSignal<MaterialKind | "shop" | "amber">("profile");
   const [editing, setEditing] = createSignal<{ id: string | null; draft: MaterialDraft } | null>(null);
   const [busy, setBusy] = createSignal(false);
 
@@ -69,7 +71,7 @@ function Materials() {
 
   const openNew = () => {
     const kind = tab();
-    if (kind !== "shop") setEditing({ id: null, draft: emptyMaterial(kind, data()[1].default_bar_length_mm) });
+    if (kind !== "shop" && kind !== "amber") setEditing({ id: null, draft: emptyMaterial(kind, data()[1].default_bar_length_mm) });
   };
   const openEdit = (m: Material) => {
     const { id, created_at: _c, updated_at: _u, ...draft } = m;
@@ -88,6 +90,7 @@ function Materials() {
           )}
         </For>
       </div>
+      <Show when={tab() !== "amber"} fallback={<AmberCatalog />}>
       <Async label="Loading materials...">
         <Show when={tab() !== "shop"} fallback={<CuttingSettings settings={data()[1]} onSaved={() => refresh(data)} />}>
           <div class="mb-4 flex justify-end">
@@ -152,6 +155,7 @@ function Materials() {
           </Show>
         </Show>
       </Async>
+      </Show>
       <Modal open={editing() !== null} title={editing()?.id ? "Edit material" : "New material"} onClose={() => setEditing(null)}>
         <Show when={editing()}>{(e) => <MaterialForm initial={e().draft} busy={busy()} onSubmit={save} onCancel={() => setEditing(null)} />}</Show>
       </Modal>

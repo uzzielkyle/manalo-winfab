@@ -1,4 +1,4 @@
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import type { PackedBar } from "../../types";
 import { lenValue } from "../../lib/format";
 
@@ -10,12 +10,14 @@ export default function BarDiagram(props: { bar: PackedBar; barLength: number; b
       <span class="w-10 shrink-0 text-right text-sm text-base-content/60">#{props.index + 1}</span>
       <div class="flex h-10 flex-1 overflow-hidden border border-base-300 bg-base-200" role="img" aria-label={`Bar ${props.index + 1}: cuts ${props.bar.cuts.join(", ")} mm, leftover ${Math.round(props.bar.leftover_mm)} mm`}>
         <For each={props.bar.cuts}>
-          {(cut) => (
+          {(cut, i) => (
             <>
-              <div class="flex shrink-0 items-center justify-center overflow-hidden border-r border-primary-content/40 bg-primary text-xs text-primary-content" style={{ width: pct(cut) }} title={`${cut} mm`}>
+              <div class="flex shrink-0 items-center justify-center overflow-hidden border-r border-primary-content/40 bg-primary text-xs text-primary-content" style={{ width: pct(cut) }} title={`${props.bar.cut_labels?.[i()] ? props.bar.cut_labels[i()] + " · " : ""}${cut} mm`}>
                 <span class="truncate px-1">{lenValue(cut)}</span>
               </div>
-              <div class="shrink-0 bg-error/70" style={{ width: pct(props.blade), "min-width": "1px" }} />
+              <Show when={!props.bar.cut_labels || (props.blade > 0 && i() < props.bar.cuts.length - 1)}>
+                <div class="shrink-0 bg-error/70" style={{ width: pct(props.blade), "min-width": props.bar.cut_labels ? undefined : "1px" }} />
+              </Show>
             </>
           )}
         </For>

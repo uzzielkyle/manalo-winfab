@@ -1,3 +1,4 @@
+import AmberDrawing from "../amber/AmberDrawing";
 import { For, Show } from "solid-js";
 import type { FrameType, JobWindow, Layout } from "../../types";
 import { resolveLayout } from "../../lib/calc/layout";
@@ -110,7 +111,7 @@ function DimV(props: { y1: number; y2: number; x: number; unit: number; label: s
  * Combination layouts show transoms and mullions as heavier bars.
  */
 export default function WindowDrawing(props: {
-  window: Pick<JobWindow, "width_mm" | "height_mm" | "frame_type_id" | "layout_id">;
+  window: Pick<JobWindow, "width_mm" | "height_mm" | "frame_type_id" | "layout_id" | "amber">;
   frames: FrameType[];
   layouts: Layout[];
   dimensions?: boolean;
@@ -145,6 +146,7 @@ export default function WindowDrawing(props: {
   const viewBox = () => `${-u() * 2} ${-u() * 2} ${W() + u() * 2 + pad()} ${H() + u() * 2 + pad()}`;
 
   return (
+    <Show when={props.window.amber} fallback={
     <svg viewBox={viewBox()} class={props.class ?? "h-auto w-full"} role="img" aria-label={`Window drawing ${len(W())} by ${len(H())}`}>
       {/* Glass */}
       <rect x="0" y="0" width={W()} height={H()} class="fill-info/15" />
@@ -165,5 +167,8 @@ export default function WindowDrawing(props: {
         <DimV y1={0} y2={H()} x={W() + u() * 3.5} unit={u()} label={len(H())} />
       </Show>
     </svg>
+    }>
+      {(item) => <AmberDrawing item={item()} size={props.dimensions ? 260 : 80} dimensions={props.dimensions} class={props.class} />}
+    </Show>
   );
 }

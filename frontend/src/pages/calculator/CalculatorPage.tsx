@@ -1,19 +1,21 @@
 import { createMemo, createSignal } from "solid-js";
 import { loadCatalog } from "../../api/catalog";
-import type { Catalog, JobWindow, Pricing } from "../../types";
+import { quickEstimateApi } from "../../api/quickEstimate";
+import { toast } from "../../components/ui/Feedback";
+import type { Catalog, Pricing } from "../../types";
 import { Card, PageHeader } from "../../components/ui/Bits";
 import { Async } from "../../components/ui/States";
 import ResultsTabs from "../../components/results/ResultsTabs";
-import WindowsTable, { newWindow } from "../../components/windows/WindowsTable";
+import JobItems from "../../components/amber/JobItems";
+import AmberPricingFields from "../../components/amber/AmberPricingFields";
 import { PricingFields } from "../projects/ProjectEditorPage";
 import { today } from "../../lib/format";
 
-/** Quick calculation. Nothing is saved. */
 export default function CalculatorPage() {
   const catalog = createMemo(() => loadCatalog());
   return (
     <>
-      <PageHeader title="Calculator" help="Quick calculation. Nothing here is saved." />
+      <PageHeader title="Calculator" help="Quick estimates are saved on this device." />
       <Async label="Loading frame types and materials...">
         <Calculator catalog={catalog()} />
       </Async>
@@ -22,29 +24,39 @@ export default function CalculatorPage() {
 }
 
 function Calculator(props: { catalog: Catalog }) {
-  const [windows, setWindows] = createSignal<JobWindow[]>(() => [newWindow(1, props.catalog.frames[0]?.id ?? null)]);
-  const [pricing, setPricing] = createSignal<Pricing>({ labor_amount: 0, markup_pct: 20, discount_amount: 0 });
+  const [draft, setDraft] = createSignal(quickEstimateApi.get);
+  const windows = () => draft().windows;
+  const pricing = () => draft().pricing;
+  const update = (patch: Partial<ReturnType<typeof quickEstimateApi.get>>) => {
+    const next = { ...draft(), ...patch };
+    setDraft(next);
+    try {
+      quickEstimateApi.save(next);
+    } catch {
+      toast("Estimate is open, but this device could not save it.", "error");
+    }
+  };
+  const setPricing = (patch: Partial<Pricing>) => update({ pricing: { ...pricing(), ...patch } });
 
   return (
     <div class="space-y-6">
       <div class="no-print space-y-6">
-        <Card title="Windows" actions={<button type="button" class="btn btn-ghost" onClick={() => setWindows([])}>Clear all</button>}>
-          <WindowsTable windows={windows()} frames={props.catalog.frames} layouts={props.catalog.layouts} onChange={setWindows} />
+        <Card title="Items" actions={<button type="button" class="btn btn-ghost" onClick={() => update({ windows: [] })}>Clear all</button>}>
+          <JobItems windows={windows()} catalog={props.catalog} settings={pricing().amber_settings} onChange={(value) => update({ windows: value })} />
         </Card>
         <Card title="Pricing">
           <PricingFields
-            labor={pricing().labor_amount}
-            markup={pricing().markup_pct}
-            discount={pricing().discount_amount}
-            onChange={(p) => setPricing((cur) => ({ ...cur, ...p }))}
+            labor={pricing().labor_amount} markup={pricing().markup_pct} discount={pricing().discount_amount} onChange={setPricing}
+            hasFabrication={windows().some((window) => window.amber)} hasCustom={windows().some((window) => !window.amber)}
           />
+          <div class="mt-4"><AmberPricingFields pricing={pricing()} onChange={setPricing} /></div>
         </Card>
       </div>
       <ResultsTabs
         windows={windows()}
         catalog={props.catalog}
         pricing={pricing()}
-        quote={{ project: { name: "Quick estimate", date: today(), quote_number: "ESTIMATE", notes: "Not saved. For estimate only." }, customer: null }}
+        quote={{ project: { name: "Quick estimate", date: today(), quote_number: "ESTIMATE", notes: "For estimate only." }, customer: null }}
       />
     </div>
   );

@@ -1,3 +1,4 @@
+import type { JobWindow, Pricing } from "./calc";
 import type { ID, Timestamps } from "./common";
 
 export type ProjectStatus = "draft" | "quoted" | "approved" | "in_production" | "completed" | "cancelled";
@@ -12,30 +13,20 @@ export const PROJECT_STATUSES: { value: ProjectStatus; label: string }[] = [
 ];
 
 /** Table: projects */
-export interface Project extends Timestamps {
+export interface Project extends Timestamps, Pricing {
   id: ID;
-  customer_id: ID;
+  customer_id: ID | null;
   name: string;
   /** ISO date (yyyy-mm-dd). */
   date: string;
   status: ProjectStatus;
   notes: string;
   quote_number: string;
-  labor_amount: number;
-  markup_pct: number;
-  discount_amount: number;
 }
 
-/** Table: project_windows. Exactly one of frame_type_id / layout_id is set. */
-export interface ProjectWindow {
-  id: ID;
+/** Table: project_windows. One of amber, frame_type_id or layout_id identifies the design. */
+export interface ProjectWindow extends JobWindow {
   project_id: ID;
-  label: string;
-  frame_type_id: ID | null;
-  layout_id: ID | null;
-  width_mm: number;
-  height_mm: number;
-  quantity: number;
   sort_order: number;
 }
 
