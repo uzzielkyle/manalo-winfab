@@ -17,7 +17,7 @@ export default function ProjectsPage() {
     const names = new Map(customers.map((c) => [c.id, c.name]));
     const q = query().trim().toLowerCase();
     return projects
-      .map((p) => ({ ...p, customer: names.get(p.customer_id) ?? "Unknown customer" }))
+      .map((p) => ({ ...p, customer: (p.customer_id ? names.get(p.customer_id) : undefined) ?? "No customer" }))
       .filter((p) => !status() || p.status === status())
       .filter((p) => !q || [p.name, p.customer, p.quote_number].some((v) => v.toLowerCase().includes(q)))
       .sort((a, b) => b.date.localeCompare(a.date));

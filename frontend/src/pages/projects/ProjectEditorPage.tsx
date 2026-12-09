@@ -3,12 +3,13 @@ import { useNavigate, useParams } from "@solidjs/router";
 import { loadCatalog } from "../../api/catalog";
 import { customersApi } from "../../api/customers";
 import { nextQuoteNumber, projectsApi } from "../../api/projects";
-import { PROJECT_STATUSES, type Catalog, type Customer, type JobWindow, type ProjectDetail, type ProjectStatus } from "../../types";
+import { PROJECT_STATUSES, type Catalog, type Customer, type ProjectDetail, type ProjectStatus } from "../../types";
 import { Card, Field, PageHeader, StatusBadge } from "../../components/ui/Bits";
 import { confirmAction, toast } from "../../components/ui/Feedback";
 import Icon from "../../components/ui/Icon";
-import { Async, EmptyState } from "../../components/ui/States";
-import WindowsTable from "../../components/windows/WindowsTable";
+import { Async } from "../../components/ui/States";
+import JobItems from "../../components/amber/JobItems";
+import AmberPricingFields from "../../components/amber/AmberPricingFields";
 import ResultsTabs from "../../components/results/ResultsTabs";
 import { errorMessage, today } from "../../lib/format";
 import type { ProjectInput } from "../../api/projects";
@@ -40,7 +41,7 @@ function toInput(d: EditorData): ProjectInput {
     return { ...row, windows: windows.map(({ project_id: _p, sort_order: _s, ...w }) => w) };
   }
   return {
-    customer_id: d.customers[0]?.id ?? "",
+    customer_id: null,
     name: "",
     date: today(),
     status: "draft",
@@ -96,10 +97,7 @@ function Editor(props: { data: EditorData }) {
   };
 
   return (
-    <Show
-      when={props.data.customers.length > 0}
-      fallback={<EmptyState title="Add a customer first" message="A project needs a customer." action={<a href="/customers" class="btn btn-primary">Go to customers</a>} />}
-    >
+    <>
       <form onSubmit={save} class="no-print space-y-6">
         <PageHeader
           title={isNew() ? "New project" : form().name || "Project"}
@@ -128,9 +126,10 @@ function Editor(props: { data: EditorData }) {
 
         <Card title="Project details">
           <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            <Field label="Customer">
-              <select class="select w-full" required value={form().customer_id} onChange={(e) => set("customer_id", e.currentTarget.value)}>
-                <For each={props.data.customers}>{(c) => <option value={c.id}>{c.name}</option>}</For>
+            <Field label="Customer (optional)">
+              <select class="select w-full" value={form().customer_id ?? ""} onChange={(e) => set("customer_id", e.currentTarget.value || null)}>
+                <option value="" selected={!customer()}>No customer</option>
+                <For each={props.data.customers}>{(c) => <option value={c.id} selected={c.id === form().customer_id}>{c.name}</option>}</For>
               </select>
             </Field>
             <Field label="Project name">
@@ -150,13 +149,9 @@ function Editor(props: { data: EditorData }) {
           </div>
         </Card>
 
-        <Card title="Windows">
-          <WindowsTable
-            windows={form().windows}
-            frames={props.data.catalog.frames}
-            layouts={props.data.catalog.layouts}
-            onChange={(windows: JobWindow[]) => set("windows", windows)}
-          />
+        <Card title="Items">
+          <JobItems windows={form().windows} catalog={props.data.catalog} settings={form().amber_settings}
+            onChange={(windows) => set("windows", windows)} />
         </Card>
 
         <Card title="Quotation pricing">
@@ -165,7 +160,10 @@ function Editor(props: { data: EditorData }) {
             markup={form().markup_pct}
             discount={form().discount_amount}
             onChange={(p) => setForm((f) => ({ ...f, ...p }))}
+            hasFabrication={form().windows.some((window) => window.amber)}
+            hasCustom={form().windows.some((window) => !window.amber)}
           />
+          <div class="mt-4"><AmberPricingFields pricing={form()} onChange={(patch) => setForm((f) => ({ ...f, ...patch }))} /></div>
         </Card>
       </form>
 
@@ -173,12 +171,12 @@ function Editor(props: { data: EditorData }) {
         <ResultsTabs
           windows={form().windows}
           catalog={props.data.catalog}
-          pricing={{ labor_amount: form().labor_amount, markup_pct: form().markup_pct, discount_amount: form().discount_amount }}
+          pricing={form()}
           quote={{ project: form(), customer: customer() }}
           printHref={props.data.project ? `/projects/${props.data.project.id}/print` : undefined}
         />
       </div>
-    </Show>
+    </>
   );
 }
 
@@ -186,17 +184,21 @@ export function PricingFields(props: {
   labor: number;
   markup: number;
   discount: number;
+  hasFabrication?: boolean;
+  hasCustom?: boolean;
   onChange: (p: { labor_amount?: number; markup_pct?: number; discount_amount?: number }) => void;
 }) {
   const num = (v: string) => Math.max(0, Number(v) || 0);
   return (
     <div class="grid gap-4 sm:grid-cols-3">
-      <Field label="Labor (PHP)">
-        <input class="input w-full" type="number" min="0" step="0.01" value={props.labor} onChange={(e) => props.onChange({ labor_amount: num(e.currentTarget.value) })} />
-      </Field>
-      <Field label="Markup (%)">
-        <input class="input w-full" type="number" min="0" step="0.1" value={props.markup} onChange={(e) => props.onChange({ markup_pct: num(e.currentTarget.value) })} />
-      </Field>
+      <Show when={!props.hasFabrication || props.hasCustom}>
+        <Field label={props.hasFabrication ? "Custom window labor (PHP)" : "Labor (PHP)"}>
+          <input class="input w-full" type="number" min="0" step="0.01" value={props.labor} onChange={(e) => props.onChange({ labor_amount: num(e.currentTarget.value) })} />
+        </Field>
+        <Field label={props.hasFabrication ? "Custom window markup (%)" : "Markup (%)"}>
+          <input class="input w-full" type="number" min="0" step="0.1" value={props.markup} onChange={(e) => props.onChange({ markup_pct: num(e.currentTarget.value) })} />
+        </Field>
+      </Show>
       <Field label="Discount (PHP)">
         <input class="input w-full" type="number" min="0" step="0.01" value={props.discount} onChange={(e) => props.onChange({ discount_amount: num(e.currentTarget.value) })} />
       </Field>

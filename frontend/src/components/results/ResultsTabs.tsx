@@ -14,7 +14,7 @@ const TABS = [
   { id: "cuts", label: "Cut list" },
   { id: "bars", label: "Bar cutting plan" },
   { id: "glass", label: "Glass cutting plan" },
-  { id: "drawings", label: "Window drawings" },
+  { id: "drawings", label: "Item drawings" },
   { id: "purchase", label: "Purchase list" },
   { id: "quote", label: "Quotation" },
 ] as const;
@@ -56,7 +56,7 @@ export default function ResultsTabs(props: { windows: JobWindow[]; catalog: Cata
             </ul>
           </div>
         </Show>
-        <Show when={props.windows.length > 0} fallback={<p class="p-8 text-center text-base-content/60">Add windows to see results.</p>}>
+        <Show when={props.windows.length > 0} fallback={<p class="p-8 text-center text-base-content/60">Add items to see results.</p>}>
           <Switch>
             <Match when={tab() === "cuts"}>
               <CutListTab result={result()} catalog={props.catalog} />

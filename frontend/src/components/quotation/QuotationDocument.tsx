@@ -1,3 +1,4 @@
+import { amberName } from "../../lib/amber/estimate";
 import { For, Show } from "solid-js";
 import type { AppSettings, Catalog, Customer, JobWindow, QuoteTotals } from "../../types";
 import WindowDrawing from "../drawings/WindowDrawing";
@@ -10,7 +11,7 @@ export interface QuoteInfo {
 
 /** A4 quotation. Used by the Quotation tab and the print page. */
 export default function QuotationDocument(props: { info: QuoteInfo; windows: JobWindow[]; totals: QuoteTotals; catalog: Catalog; settings: AppSettings }) {
-  const typeName = (w: JobWindow) =>
+  const typeName = (w: JobWindow) => w.amber ? amberName(w.amber) :
     (w.frame_type_id ? props.catalog.frames.find((f) => f.id === w.frame_type_id)?.name : props.catalog.layouts.find((l) => l.id === w.layout_id)?.name) ?? "Not set";
   const price = (id: string) => props.totals.windows.find((p) => p.window_id === id);
 
@@ -51,7 +52,7 @@ export default function QuotationDocument(props: { info: QuoteInfo; windows: Job
       <section class="mt-4 grid gap-4 sm:grid-cols-2 print:grid-cols-2">
         <div>
           <p class="text-xs font-semibold uppercase text-neutral-500">Customer</p>
-          <p class="font-semibold">{props.info.customer?.name ?? "Walk-in customer"}</p>
+          <p class="font-semibold">{props.info.customer?.name ?? "—"}</p>
           <p>{props.info.customer?.address}</p>
           <p>{props.info.customer?.phone}</p>
         </div>
@@ -77,19 +78,20 @@ export default function QuotationDocument(props: { info: QuoteInfo; windows: Job
           </tr>
         </thead>
         <tbody>
-          <For each={props.windows} keyed={(w) => w.id}>
+          <For each={props.windows.filter((window) => window.amber?.enabled !== false)} keyed={(w) => w.id}>
             {(w, i) => (
               <tr class="break-inside-avoid border-b border-neutral-200 align-middle">
                 <td class="p-2">{i() + 1}</td>
                 <td class="w-24 p-2 text-[#1f3a5f]">
-                  <WindowDrawing window={w()} frames={props.catalog.frames} layouts={props.catalog.layouts} class="h-20 w-20" />
+                  <WindowDrawing window={w()} frames={props.catalog.frames} layouts={props.catalog.layouts} class="max-h-20 w-20" />
                 </td>
                 <td class="p-2">
                   <p class="font-semibold">{w().label}</p>
                   <p class="text-neutral-600">{typeName(w())}</p>
+                  <Show when={w().amber?.location}><p class="text-neutral-600">{w().amber?.location}</p></Show>
                 </td>
                 <td class="p-2 whitespace-nowrap">
-                  {len(w().width_mm)} x {len(w().height_mm)}
+                  {w().amber ? `${w().amber!.w} × ${w().amber!.h} ${w().amber!.unit}` : `${len(w().width_mm)} × ${len(w().height_mm)}`}
                 </td>
                 <td class="p-2 text-right">{w().quantity}</td>
                 <td class="p-2 text-right whitespace-nowrap">{money(price(w().id)?.unit_price ?? 0)}</td>
@@ -107,18 +109,28 @@ export default function QuotationDocument(props: { info: QuoteInfo; windows: Job
               <td class="p-1 text-neutral-600">Subtotal</td>
               <td class="p-1 text-right">{money(props.totals.subtotal)}</td>
             </tr>
-            <tr>
-              <td class="p-1 text-neutral-600">Markup ({props.totals.markup_pct}%)</td>
-              <td class="p-1 text-right">{money(props.totals.markup)}</td>
-            </tr>
-            <tr>
-              <td class="p-1 text-neutral-600">Labor</td>
-              <td class="p-1 text-right">{money(props.totals.labor)}</td>
-            </tr>
+            <Show when={props.totals.vat === undefined || props.totals.markup !== 0}>
+              <tr>
+                <td class="p-1 text-neutral-600">Markup ({props.totals.markup_pct}%)</td>
+                <td class="p-1 text-right">{money(props.totals.markup)}</td>
+              </tr>
+            </Show>
+            <Show when={props.totals.vat === undefined || props.totals.labor !== 0}>
+              <tr>
+                <td class="p-1 text-neutral-600">Labor</td>
+                <td class="p-1 text-right">{money(props.totals.labor)}</td>
+              </tr>
+            </Show>
             <tr>
               <td class="p-1 text-neutral-600">Discount</td>
               <td class="p-1 text-right">- {money(props.totals.discount)}</td>
             </tr>
+            <Show when={props.totals.mobilization}>
+              <tr><td class="p-1 text-neutral-600">Mobilization</td><td class="p-1 text-right">{money(props.totals.mobilization ?? 0)}</td></tr>
+            </Show>
+            <Show when={props.totals.vat !== undefined}>
+              <tr><td class="p-1 text-neutral-600">VAT ({props.totals.vat_pct}%)</td><td class="p-1 text-right">{money(props.totals.vat ?? 0)}</td></tr>
+            </Show>
             <tr class="border-t-2 border-[#1f5fae] text-base font-bold">
               <td class="p-1">Total</td>
               <td class="p-1 text-right">{money(props.totals.total)}</td>

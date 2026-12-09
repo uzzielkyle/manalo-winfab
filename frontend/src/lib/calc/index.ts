@@ -1,3 +1,4 @@
+import { amberJob } from "../amber/estimate";
 import type { AccessoryLine, BarPlan, Catalog, CutPiece, GlassPiece, JobResult, JobWindow, Material, Pricing, PurchaseLine, SheetPlan } from "../../types";
 import { frameAccessories, frameCuts, frameGlass, type Opening } from "./cuts";
 import { resolveLayout } from "./layout";
@@ -14,6 +15,15 @@ export * from "./sheets";
 
 /** Calculate cuts, glass, accessories, bar plans, purchase list and totals. */
 export function calculateJob(windows: JobWindow[], catalog: Catalog, pricing: Pricing): JobResult {
+  const custom = windows.filter((window) => !window.amber);
+  const useAmber = custom.length < windows.length;
+  const customPricing = !useAmber ? pricing : {
+    ...pricing, discount_amount: 0, labor_amount: custom.length ? pricing.labor_amount : 0,
+  };
+  return amberJob(windows, pricing, calculateCustomJob(custom, catalog, customPricing));
+}
+
+function calculateCustomJob(windows: JobWindow[], catalog: Catalog, pricing: Pricing): JobResult {
   const materials = new Map(catalog.materials.map((m) => [m.id, m]));
   const frames = new Map(catalog.frames.map((f) => [f.id, f]));
   const layouts = new Map(catalog.layouts.map((l) => [l.id, l]));

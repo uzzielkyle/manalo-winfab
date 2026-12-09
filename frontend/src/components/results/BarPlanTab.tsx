@@ -4,11 +4,11 @@ import BarDiagram from "../drawings/BarDiagram";
 import { len } from "../../lib/format";
 
 export default function BarPlanTab(props: { result: JobResult; catalog: Catalog }) {
-  const name = (id: string) => props.catalog.materials.find((m) => m.id === id)?.name ?? id;
+  const name = (id: string) => (props.result.amberMaterials?.[id]?.name ?? props.catalog.materials.find((m) => m.id === id)?.name) ?? id;
   return (
     <div class="space-y-6">
       <p class="text-sm text-base-content/70">
-        First-fit decreasing: longest cuts first, each placed on the first bar with room. Blade kerf {len(props.catalog.blade_thickness_mm)} per cut. Hatched area is leftover.
+        First-fit decreasing: longest cuts first, each placed on the first bar with room. Hatched area is leftover.
       </p>
       <For each={props.result.barPlans} keyed={false}>
         {(plan) => {
@@ -19,7 +19,7 @@ export default function BarPlanTab(props: { result: JobResult; catalog: Catalog 
               <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                 <h3 class="text-lg font-semibold">{name(plan().profile_id)}</h3>
                 <p class="text-sm text-base-content/70">
-                  {plan().bars.length} bar(s) of {len(plan().bar_length_mm)} · waste {stock() > 0 ? Math.round((1 - used() / stock()) * 100) : 0}%
+                  {plan().bars.length} bar(s) of {len(plan().bar_length_mm)} · {len(plan().blade_mm)} kerf · waste {stock() > 0 ? Math.round((1 - used() / stock()) * 100) : 0}%
                 </p>
               </div>
               <Show when={plan().oversize.length > 0}>

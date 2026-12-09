@@ -1,0 +1,402 @@
+{
+  "cuts": [
+    {
+      "id": "P900-12",
+      "label": "Double Head",
+      "len": 1181.1999999999998,
+      "count": 1,
+      "cost": 219.44,
+      "ft": 4,
+      "perFt": 54.86
+    },
+    {
+      "id": "P900-15",
+      "label": "Double Flat Sill",
+      "len": 1181.1999999999998,
+      "count": 1,
+      "cost": 225.72,
+      "ft": 4,
+      "perFt": 56.43
+    },
+    {
+      "id": "P900-13",
+      "label": "Double Jamb",
+      "len": 1219.1999999999998,
+      "count": 2,
+      "cost": 380.16,
+      "ft": 4,
+      "perFt": 47.52
+    },
+    {
+      "id": "P900-21",
+      "label": "Lockstile (outer)",
+      "len": 1179.1999999999998,
+      "count": 1,
+      "cost": 199.24,
+      "ft": 4,
+      "perFt": 49.81
+    },
+    {
+      "id": "P900-22",
+      "label": "Interlocker (outer)",
+      "len": 1179.1999999999998,
+      "count": 1,
+      "cost": 193.52,
+      "ft": 4,
+      "perFt": 48.38
+    },
+    {
+      "id": "P900-21",
+      "label": "Lockstile (inner)",
+      "len": 1179.1999999999998,
+      "count": 1,
+      "cost": 199.24,
+      "ft": 4,
+      "perFt": 49.81
+    },
+    {
+      "id": "P900-22",
+      "label": "Interlocker (inner)",
+      "len": 1179.1999999999998,
+      "count": 1,
+      "cost": 193.52,
+      "ft": 4,
+      "perFt": 48.38
+    },
+    {
+      "id": "P900-23",
+      "label": "Top Rail",
+      "len": 529.5999999999999,
+      "count": 2,
+      "cost": 174.48,
+      "ft": 2,
+      "perFt": 43.62
+    },
+    {
+      "id": "P900-25",
+      "label": "Bottom Rail Big",
+      "len": 529.5999999999999,
+      "count": 2,
+      "cost": 214.84,
+      "ft": 2,
+      "perFt": 53.71
+    }
+  ],
+  "glass": [
+    {
+      "id": "G-1",
+      "label": "Sliding glass panel",
+      "w": 525.5999999999999,
+      "h": 1079.1999999999998,
+      "count": 2,
+      "area": 1.1344550399999995,
+      "sqft": 16,
+      "realSqft": 12.211172422344841,
+      "wft": 2,
+      "hft": 4,
+      "cost": 720
+    }
+  ],
+  "accessories": [
+    {
+      "id": "A900-03",
+      "qty": 1,
+      "cost": 80
+    },
+    {
+      "id": "A900-04",
+      "qty": 1,
+      "cost": 80
+    },
+    {
+      "id": "A900-05",
+      "qty": 1,
+      "cost": 250
+    },
+    {
+      "id": "A900-09",
+      "qty": 4,
+      "cost": 240
+    },
+    {
+      "id": "A900-12",
+      "qty": 2,
+      "cost": 40
+    },
+    {
+      "id": "A900-13",
+      "qty": 8,
+      "cost": 26.415999154688027
+    },
+    {
+      "id": "A798-MOH",
+      "qty": 8,
+      "cost": 48
+    },
+    {
+      "id": "A798-RMOH",
+      "qty": 7,
+      "cost": 0
+    }
+  ],
+  "barNests": [
+    {
+      "id": "P900-15",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 1181.1999999999998,
+              "tag": "DR-A1",
+              "label": "Double Flat Sill"
+            }
+          ],
+          "remaining": 5218.8,
+          "over": false
+        }
+      ],
+      "barPrice": 1185,
+      "totalLen": 1181.1999999999998,
+      "purchased": 1185,
+      "usable": 218.70656249999996,
+      "scrap": 966.2934375,
+      "stock": 6400
+    },
+    {
+      "id": "P900-12",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 1181.1999999999998,
+              "tag": "DR-A1",
+              "label": "Double Head"
+            }
+          ],
+          "remaining": 5218.8,
+          "over": false
+        }
+      ],
+      "barPrice": 1152,
+      "totalLen": 1181.1999999999998,
+      "purchased": 1152,
+      "usable": 212.61599999999996,
+      "scrap": 939.384,
+      "stock": 6400
+    },
+    {
+      "id": "P900-25",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 529.5999999999999,
+              "tag": "DR-A1",
+              "label": "Bottom Rail Big"
+            },
+            {
+              "len": 529.5999999999999,
+              "tag": "DR-A1",
+              "label": "Bottom Rail Big"
+            }
+          ],
+          "remaining": 5335.799999999999,
+          "over": false
+        }
+      ],
+      "barPrice": 1128,
+      "totalLen": 1059.1999999999998,
+      "purchased": 1128,
+      "usable": 186.68399999999997,
+      "scrap": 941.316,
+      "stock": 6400
+    },
+    {
+      "id": "P900-21",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 1179.1999999999998,
+              "tag": "DR-A1",
+              "label": "Lockstile (outer)"
+            },
+            {
+              "len": 1179.1999999999998,
+              "tag": "DR-A1",
+              "label": "Lockstile (inner)"
+            }
+          ],
+          "remaining": 4036.6000000000004,
+          "over": false
+        }
+      ],
+      "barPrice": 1046,
+      "totalLen": 2358.3999999999996,
+      "purchased": 1046,
+      "usable": 385.4509999999999,
+      "scrap": 660.5490000000001,
+      "stock": 6400
+    },
+    {
+      "id": "P900-22",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 1179.1999999999998,
+              "tag": "DR-A1",
+              "label": "Interlocker (outer)"
+            },
+            {
+              "len": 1179.1999999999998,
+              "tag": "DR-A1",
+              "label": "Interlocker (inner)"
+            }
+          ],
+          "remaining": 4036.6000000000004,
+          "over": false
+        }
+      ],
+      "barPrice": 1016,
+      "totalLen": 2358.3999999999996,
+      "purchased": 1016,
+      "usable": 374.39599999999996,
+      "scrap": 641.604,
+      "stock": 6400
+    },
+    {
+      "id": "P900-13",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 1219.1999999999998,
+              "tag": "DR-A1",
+              "label": "Double Jamb"
+            },
+            {
+              "len": 1219.1999999999998,
+              "tag": "DR-A1",
+              "label": "Double Jamb"
+            }
+          ],
+          "remaining": 3956.6000000000004,
+          "over": false
+        }
+      ],
+      "barPrice": 998,
+      "totalLen": 2438.3999999999996,
+      "purchased": 998,
+      "usable": 380.23799999999994,
+      "scrap": 617.7620000000001,
+      "stock": 6400
+    },
+    {
+      "id": "P900-23",
+      "color": "White",
+      "bars": [
+        {
+          "cuts": [
+            {
+              "len": 529.5999999999999,
+              "tag": "DR-A1",
+              "label": "Top Rail"
+            },
+            {
+              "len": 529.5999999999999,
+              "tag": "DR-A1",
+              "label": "Top Rail"
+            }
+          ],
+          "remaining": 5335.799999999999,
+          "over": false
+        }
+      ],
+      "barPrice": 916,
+      "totalLen": 1059.1999999999998,
+      "purchased": 916,
+      "usable": 151.59799999999998,
+      "scrap": 764.402,
+      "stock": 6400
+    }
+  ],
+  "glassNest": [
+    {
+      "shelves": [
+        {
+          "y": 0,
+          "h": 1079.1999999999998,
+          "x": 1051.1999999999998
+        }
+      ],
+      "placed": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 525.5999999999999,
+          "h": 1079.1999999999998,
+          "tag": "DR-A1",
+          "label": "Sliding glass panel",
+          "rot": 0
+        },
+        {
+          "x": 525.5999999999999,
+          "y": 0,
+          "w": 525.5999999999999,
+          "h": 1079.1999999999998,
+          "tag": "DR-A1",
+          "label": "Sliding glass panel",
+          "rot": 0
+        }
+      ],
+      "used": 1134455.0399999996,
+      "y": 1079.1999999999998,
+      "cuts": [
+        {
+          "n": 1,
+          "vertical": true,
+          "pos": 1051.1999999999998,
+          "from": 0,
+          "to": 1219
+        },
+        {
+          "n": 2,
+          "vertical": false,
+          "pos": 1079.1999999999998,
+          "from": 0,
+          "to": 1051.1999999999998
+        },
+        {
+          "n": 3,
+          "vertical": true,
+          "pos": 525.5999999999999,
+          "from": 0,
+          "to": 1079.1999999999998
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "usable": 3394.105561654688,
+    "scrap": 5531.3104375,
+    "materialTotal": 8925.415999154688,
+    "profilePurchased": 7441,
+    "glassUsableAll": 720,
+    "glassScrapAll": 0,
+    "accAll": 764.415999154688,
+    "subtotal": 6794.923198351641,
+    "discount": 0,
+    "mobilization": 0,
+    "net": 6794.923198351641,
+    "vat": 815.3907838021969,
+    "grand": 7610.313982153838,
+    "area": 1.4864486399999997
+  }
+}
